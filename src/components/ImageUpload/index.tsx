@@ -1,12 +1,8 @@
 import { useState, useRef } from 'react';
-import { ref, uploadString, getDownloadURL } from 'firebase/storage';
-import { storage } from '../../config/firebase';
-import { useAuth } from '../../hooks/useAuth';
 import ImageCropper from '../ImageCropper';
 import styles from './styles.module.scss';
 
 export default function ImageUpload({ value, onChange, label = "Upload Image", aspect = 4 / 3, format = 'image/png', maxWidth = 1200 }) {
-  const { user } = useAuth();
   const [preview, setPreview] = useState(value || null);
   const [loading, setLoading] = useState(false);
   const [showCropper, setShowCropper] = useState(false);
@@ -43,16 +39,18 @@ export default function ImageUpload({ value, onChange, label = "Upload Image", a
     }
   };
 
-  // Photos live in Storage and the document keeps only the URL, so documents stay far under Firestore's 1 MB limit.
+  // Photos live on Cloudinary and the document keeps only the URL, so documents stay far under Firestore's 1 MB limit.
   const handleCropComplete = async (croppedImage) => {
     setShowCropper(false);
     setPreview(croppedImage);
     setLoading(true);
     try {
-      const ext = format === 'image/png' ? 'png' : 'jpg';
-      const fileRef = ref(storage, `users/${user.uid}/images/${crypto.randomUUID()}.${ext}`);
-      await uploadString(fileRef, croppedImage, 'data_url');
-      onChange(await getDownloadURL(fileRef));
+      const body = new FormData();
+      body.append('file', croppedImage); // a data URL is accepted as-is
+      body.append('upload_preset', import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET);
+      const res = await fetch(`https://api.cloudinary.com/v1_1/${import.meta.env.VITE_CLOUDINARY_CLOUD_NAME}/image/upload`, { method: 'POST', body });
+      if (!res.ok) throw new Error(`Cloudinary ${res.status}: ${await res.text()}`);
+      onChange((await res.json()).secure_url);
     } catch (error) {
       console.error('Image upload failed:', error);
       alert('Could not upload the photo. Check your connection and try again.');
