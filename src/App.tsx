@@ -7,6 +7,7 @@ import Login from './pages/Login';
 import Projects from './pages/Projects';
 import Package from './pages/Package';
 import Settings from './pages/Settings';
+import PublicQuote from './pages/PublicQuote';
 import { QuotesList, QuoteView } from './pages/Quotes';
 import Quote from './pages/Quote';
 
@@ -17,6 +18,7 @@ export default function App() {
         <AuthProvider>
           <Routes>
             {/* Public routes */}
+            <Route path="/q/:id" element={<PublicQuote />} />
             <Route path="/login" element={<Login />} />
 
             {/* Redirect root to projects if logged in, otherwise to login */}

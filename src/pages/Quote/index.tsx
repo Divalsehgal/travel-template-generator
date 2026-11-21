@@ -7,7 +7,7 @@ import { useProjects } from '../../hooks/useFirestoreProjects';
 import { useProjectLoader } from '../../hooks/useProjectLoader';
 import { useAgency } from '../../hooks/useAgency';
 import { useQuotes } from '../../hooks/useQuotes';
-import { computeTotals, whatsappLink, type Agency, type QuoteData, type QuoteStatus } from '../../types/quote';
+import { computeTotals, shareUrl, whatsappLink, type Agency, type QuoteData, type QuoteStatus } from '../../types/quote';
 import type { Project } from '../../types/project';
 import ui from '../../styles/ui.module.scss';
 import styles from './styles.module.scss';
@@ -46,14 +46,16 @@ function Builder({ project, agency, hasAgency }: { project: Project; agency: Age
   // First action creates the record; later ones update it, so one quote is never saved twice.
   const persist = async (status: QuoteStatus) => {
     const patch = { ...data, projectId: project.id, total: computeTotals(data).total };
-    if (qid) { await update(qid, status === 'sent' ? { ...patch, status } : patch); return; }
-    setQid(await add({ ...patch, status }));
+    if (qid) { await update(qid, status === 'sent' ? { ...patch, status } : patch); return qid; }
+    const id = await add({ ...patch, status });
+    setQid(id);
+    return id;
   };
 
   const sendWhatsApp = async () => {
     const w = window.open('', '_blank'); // opened first so the browser doesn't treat it as a popup
-    await persist('sent');
-    if (w) w.location.href = whatsappLink(data);
+    const id = await persist('sent');
+    if (w) w.location.href = whatsappLink(data, shareUrl(id));
   };
   const download = async () => { await persist('draft'); print(); };
 

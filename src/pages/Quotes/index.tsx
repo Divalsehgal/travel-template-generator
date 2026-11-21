@@ -4,7 +4,7 @@ import Shell from '../../components/Shell';
 import QuoteDocument from '../../components/QuoteDocument';
 import { useQuotePrint } from '../../hooks/useQuotePrint';
 import { useQuotes } from '../../hooks/useQuotes';
-import { fmtDate, inr, whatsappLink, type QuoteRecord, type QuoteStatus } from '../../types/quote';
+import { fmtDate, inr, shareUrl, whatsappLink, type QuoteRecord, type QuoteStatus } from '../../types/quote';
 import ui from '../../styles/ui.module.scss';
 import styles from '../Quote/styles.module.scss';
 
@@ -32,7 +32,7 @@ export function QuotesList() {
               <li key={q.id}>
                 <div className={ui.grow}>
                   <strong>{q.customer.name}</strong>
-                  <span>{q.trip.title}  ·  {q.number}  ·  {fmtDate(q.createdAt)}</span>
+                  <span>{q.trip.title}  ·  {q.number}  ·  {fmtDate(q.createdAt)}{q.acceptedAt ? '  ·  accepted by customer' : q.viewedAt ? `  ·  opened ${fmtDate(q.viewedAt)}` : ''}</span>
                 </div>
                 <span className={ui.num}>{inr(q.total)}</span>
                 <StatusSelect value={q.status} onChange={s => update(q.id, { status: s })} />
@@ -64,8 +64,9 @@ export function QuoteView() {
           <h1>{q.customer.name}, {q.trip.title}</h1>
           <div className={ui.row} style={{ gap: 8 }}>
             <StatusSelect value={q.status} onChange={s => { update(q.id, { status: s }); setQ({ ...q, status: s }); }} />
+            <button className={ui.btn} onClick={() => navigator.clipboard.writeText(shareUrl(q.id))}>Copy customer link</button>
             <button className={ui.btn} onClick={print}>Download PDF</button>
-            <a className={ui.btnPrimary} href={whatsappLink(q)} target="_blank" rel="noreferrer">Send again on WhatsApp</a>
+            <a className={ui.btnPrimary} href={whatsappLink(q, shareUrl(q.id))} target="_blank" rel="noreferrer">Send again on WhatsApp</a>
           </div>
         </div>
         <div className={styles.stage}><QuoteDocument ref={ref} data={q} /></div>

@@ -57,6 +57,9 @@ export interface QuoteRecord extends QuoteData {
   projectId: string;
   status: QuoteStatus;
   total: number;
+  /** Set when the customer opens or accepts the shared link */
+  viewedAt?: string;
+  acceptedAt?: string;
 }
 
 export function computeTotals(q: Pick<QuoteData, 'rate' | 'pax' | 'discount' | 'gstPct' | 'advancePct'>) {
@@ -83,7 +86,9 @@ export function endDate(q: QuoteData): Date | null {
   return d;
 }
 
-export function whatsappLink(q: QuoteData): string {
+export const shareUrl = (id: string) => `${window.location.origin}/q/${id}`;
+
+export function whatsappLink(q: QuoteData, url: string): string {
   const t = computeTotals(q);
   const digits = q.customer.phone.replace(/\D/g, '');
   const to = digits.length === 10 ? '91' + digits : digits;
@@ -92,6 +97,7 @@ export function whatsappLink(q: QuoteData): string {
     `${q.startDate ? ` starting ${fmtDate(q.startDate + 'T00:00:00')}` : ''}.\n` +
     `${q.pax} traveller${q.pax > 1 ? 's' : ''}: ${inr(t.total)} including GST\n` +
     `Pay ${inr(t.advance)} to hold your slot. Valid till ${fmtDate(q.validTill)}.\n` +
+    `View and accept: ${url}\n` +
     `${q.agency.name} ${q.agency.phone}`;
   return `https://wa.me/${to}?text=${encodeURIComponent(text)}`;
 }
