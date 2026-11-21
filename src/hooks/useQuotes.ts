@@ -1,3 +1,5 @@
+'use client';
+
 import { useState, useEffect, useCallback } from 'react';
 import { collection, doc, getDoc, getDocs, addDoc, updateDoc, setDoc, orderBy, query } from 'firebase/firestore';
 import { db } from '../config/firebase';

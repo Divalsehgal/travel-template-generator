@@ -9,6 +9,12 @@ service cloud.firestore {
       }
     }
 
+    // Pro waitlist: anyone can add an email, nobody can read the list from the browser.
+    match /waitlist/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['email', 'plan', 'createdAt'])
+        && request.resource.data.email is string && request.resource.data.email.size() < 200;
+    }
+
     // The customer link. Anyone holding the unguessable id can read one quote (not list them),
     // and can only mark it opened or accepted. The owner can do everything.
     match /publicQuotes/{id} {

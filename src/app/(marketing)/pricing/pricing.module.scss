@@ -1,0 +1,9 @@
+.page { max-width: var(--page-max); margin: 0 auto; padding: var(--s-16) var(--s-6) 0; h1 { font-size: var(--text-hero); letter-spacing: -0.02em; max-width: 14ch; } }
+.sub { font-size: var(--text-lg); color: var(--ink-700); margin-top: var(--s-4); max-width: 52ch; }
+.plans { display: grid; grid-template-columns: 5fr 6fr; gap: var(--s-6); margin-top: var(--s-12); align-items: start; @media (max-width: 860px) { grid-template-columns: 1fr; } }
+.plan { display: flex; flex-direction: column; gap: var(--s-5); padding: var(--s-8); align-items: flex-start;
+  h2 { font-size: var(--text-lg); }
+  ul { margin: 0; padding-left: var(--s-5); display: grid; gap: var(--s-2); color: var(--ink-700); } }
+.price { font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 600; span { font-size: var(--text-sm); color: var(--ink-500); font-weight: 400; font-family: var(--font-text); } }
+.pro { background: var(--ink-900); color: #fff; border-color: var(--ink-900); ul { color: var(--ink-300); } .price span { color: var(--ink-300); } form { width: 100%; } }
+.note { margin-top: var(--s-6); color: var(--ink-500); font-size: var(--text-sm); max-width: 70ch; }

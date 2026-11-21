@@ -1,0 +1,4 @@
+.faq { border-top: 1px solid var(--line);
+  details { border-bottom: 1px solid var(--line); padding: var(--s-4) 0; }
+  summary { cursor: pointer; font-weight: 600; font-family: var(--font-display); font-size: var(--text-lg); list-style: none; &::-webkit-details-marker { display: none; } }
+  p { margin-top: var(--s-3); color: var(--ink-700); max-width: 62ch; } }

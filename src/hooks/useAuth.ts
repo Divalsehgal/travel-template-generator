@@ -1,3 +1,5 @@
+'use client';
+
 import { useContext } from 'react';
 import { AuthContext } from '../contexts/authContextBase';
 import type { AuthContextType } from '../types/auth';

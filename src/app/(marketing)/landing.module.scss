@@ -1,0 +1,33 @@
+.hero {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-12); align-items: center;
+  max-width: var(--page-max); margin: 0 auto; padding: var(--s-8) var(--s-6) var(--s-12);
+  min-height: calc(100svh - 80px);
+  @media (max-width: 960px) { grid-template-columns: 1fr; min-height: 0; gap: var(--s-8); } }
+.copy { display: flex; flex-direction: column; gap: var(--s-6); align-items: flex-start;
+  h1 { font-size: var(--text-hero); letter-spacing: -0.02em; }
+  p { font-size: var(--text-lg); color: var(--ink-700); max-width: 46ch; }
+  small { color: var(--ink-500); } }
+.actions { display: flex; gap: var(--s-2); flex-wrap: wrap; }
+.demo { min-width: 0; }
+
+.band { max-width: var(--page-max); margin: 0 auto; padding: 0 var(--s-6); }
+.section { max-width: var(--page-max); margin: 0 auto; padding: var(--s-16) var(--s-6) 0;
+  display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--s-8);
+  h2 { font-size: var(--text-xl); }
+  @media (max-width: 960px) { grid-template-columns: 1fr; gap: var(--s-5); } }
+.lede { font-size: var(--text-lg); color: var(--ink-700); max-width: 60ch; }
+
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-8) var(--s-10); margin: 0;
+  dt { font-family: var(--font-display); font-weight: 600; font-size: var(--text-lg); margin-bottom: var(--s-2); }
+  dd { margin: 0; color: var(--ink-700); }
+  @media (max-width: 640px) { grid-template-columns: 1fr; } }
+
+// A real sequence, so these are numbered.
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-5); counter-reset: step;
+  li { display: grid; grid-template-columns: 40px 1fr; gap: var(--s-4); counter-increment: step; color: var(--ink-700);
+    &::before { content: counter(step); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--saffron-500); color: var(--ink-950); font-weight: 700; } }
+  strong { color: var(--ink-900); } }
+
+.cta { width: calc(100% - 2 * var(--s-6)); max-width: calc(var(--page-max) - 2 * var(--s-6)); margin: var(--s-24) auto 0; padding: var(--s-12) var(--s-8); background: var(--ink-900); color: #fff; border-radius: var(--r-xl);
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-6); flex-wrap: wrap;
+  h2 { font-size: var(--text-2xl); max-width: 16ch; } }

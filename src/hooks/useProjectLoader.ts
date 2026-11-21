@@ -1,3 +1,5 @@
+'use client';
+
 import { useState, useEffect } from 'react';
 import { useProjects } from './useFirestoreProjects';
 import type { Project } from '../types/project';

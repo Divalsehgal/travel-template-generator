@@ -1,3 +1,5 @@
+'use client';
+
 import { useReactToPrint } from 'react-to-print';
 import type { QuoteData } from '../types/quote';
 

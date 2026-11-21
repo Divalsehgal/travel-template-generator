@@ -1,0 +1,5 @@
+.pill { display: inline-flex; align-items: center; height: 24px; padding: 0 var(--s-2); border-radius: var(--r-sm); font-size: var(--text-xs); font-weight: 500; }
+.draft { background: var(--mist); color: var(--ink-700); }
+.sent { background: var(--saffron-100); color: var(--ink-900); }
+.accepted { background: var(--ok-100); color: var(--ok-600); }
+.lost { background: var(--bad-100); color: var(--bad-600); }

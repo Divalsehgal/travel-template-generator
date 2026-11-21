@@ -12,7 +12,7 @@ export default function QuoteDocument({ data: q, ref }: { data: QuoteData; ref?:
     <div ref={ref} className={styles.sheet} style={{ ['--accent' as string]: a.color }}>
       {/* A table, because browsers repeat thead/tfoot on every printed page */}
       <table className={styles.page}>
-        <thead>
+        <thead className={styles.thead}>
           <tr><td>
             <div className={styles.head}>
               <span className={styles.brand}>
@@ -24,7 +24,7 @@ export default function QuoteDocument({ data: q, ref }: { data: QuoteData; ref?:
           </td></tr>
         </thead>
 
-        <tfoot>
+        <tfoot className={styles.tfoot}>
           <tr><td>
             <div className={styles.foot}>
               {[a.phone, a.email, a.website, a.gstin && `GSTIN ${a.gstin}`].filter(Boolean).join('  ·  ')}
