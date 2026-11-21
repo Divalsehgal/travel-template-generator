@@ -1,0 +1,4 @@
+node scripts/check-file-size.js
+npx lint-staged
+npm run typecheck
+npm test

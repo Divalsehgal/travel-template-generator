@@ -1,0 +1,45 @@
+.app {
+  min-height: 100vh;
+}
+
+.splash {
+  min-height: 100vh;
+  background: var(--canvas);
+}
+
+.nav {
+  display: flex;
+  gap: var(--s-6);
+  align-items: center;
+  height: 56px;
+  padding: 0 var(--s-6);
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+
+.links {
+  display: flex;
+  flex: 1;
+  gap: var(--s-1);
+
+  a {
+    padding: var(--s-2) var(--s-3);
+    font-size: var(--text-sm);
+    color: var(--ink-500);
+    text-decoration: none;
+    border-radius: var(--r-md);
+    transition:
+      color var(--t-fast) var(--ease),
+      background-color var(--t-fast) var(--ease);
+
+    &:hover {
+      color: var(--ink-900);
+      background: var(--mist);
+    }
+
+    &[aria-current='page'] {
+      font-weight: 600;
+      color: var(--ink-900);
+    }
+  }
+}

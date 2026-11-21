@@ -1,0 +1,7 @@
+# Informational only: this hook never fails a commit.
+git show --shortstat --oneline HEAD
+changed=$(git diff-tree --no-commit-id --name-only -r HEAD)
+if echo "$changed" | grep -q '/src/' && ! echo "$changed" | grep -Eq '\.test\.'; then
+  echo "Note: src/ changed but no test file did. Is something untested?"
+fi
+exit 0

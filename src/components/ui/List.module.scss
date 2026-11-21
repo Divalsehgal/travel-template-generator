@@ -1,4 +1,0 @@
-.list { list-style: none; margin: 0; padding: 0; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
-.item { display: flex; align-items: center; gap: var(--s-4); padding: var(--s-3) var(--s-4); border-top: 1px solid var(--line); &:first-child { border-top: 0; } flex-wrap: wrap; }
-.grow { flex: 1; min-width: 200px; strong { display: block; font-weight: 600; } span { color: var(--ink-500); font-size: var(--text-sm); } }
-.thumb { width: 56px; height: 56px; border-radius: var(--r-md); object-fit: cover; background: var(--mist); flex: none; }

@@ -1,0 +1,13 @@
+.notice {
+  padding: var(--s-3) var(--s-4);
+  margin-bottom: var(--s-4);
+  font-size: var(--text-sm);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--saffron-500);
+  border-radius: var(--r-md);
+
+  a {
+    font-weight: 600;
+  }
+}

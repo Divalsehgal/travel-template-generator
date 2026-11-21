@@ -1,0 +1,26 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: var(--page-max);
+  padding: var(--s-5) var(--s-6);
+  margin: 0 auto;
+}
+
+.nav {
+  display: flex;
+  gap: var(--s-5);
+  align-items: center;
+
+  a:not([class]) {
+    font-size: var(--text-sm);
+    color: var(--ink-700);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--ink-900);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+  }
+}

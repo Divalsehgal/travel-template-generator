@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# A newer push to the same PR makes the older run pointless
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+      TURBO_TEAM: ${{ vars.TURBO_TEAM }}
+      # Public placeholder config so the build can prerender; real values live in the host's settings
+      VITE_FIREBASE_API_KEY: ci-placeholder
+      VITE_FIREBASE_AUTH_DOMAIN: ci.example.firebaseapp.com
+      VITE_FIREBASE_PROJECT_ID: ci-placeholder
+      VITE_FIREBASE_APP_ID: ci-placeholder
+      SITE_URL: https://example.com
+    steps:
+      # Full history: Sonar needs it, and sitemap lastmod comes from git dates
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx turbo run typecheck lint check:contrast test:coverage
+      - run: npm run lint:root
+      - run: npm run lint:styles
+      - run: npm run format:check
+      - run: npx turbo run build
+      # Skipped when SONAR_TOKEN is missing (forks, Dependabot) instead of failing
+      - uses: SonarSource/sonarqube-scan-action@v6
+        if: env.SONAR_TOKEN != ''

@@ -1,0 +1,23 @@
+{
+  "name": "@parao/ui",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles.css"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "check:contrast": "node scripts/check-contrast.js"
+  },
+  "peerDependencies": {
+    "next": "16",
+    "react": "^19"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.5"
+  }
+}

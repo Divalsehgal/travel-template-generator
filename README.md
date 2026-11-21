@@ -20,13 +20,13 @@ Optional: `NEXT_PUBLIC_SITE_URL` (used for the sitemap, robots and social tags).
 
 ## Routes
 
-| Path | |
-|---|---|
-| `/`, `/pricing` | Marketing, static, indexed |
-| `/login` | Google sign-in |
-| `/packages`, `/quotes`, `/settings` | Signed-in app, not indexed |
-| `/q/[id]` | Customer quote link, not indexed |
-| `/styleguide` | Tokens and components, not indexed |
+| Path                                |                                    |
+| ----------------------------------- | ---------------------------------- |
+| `/`, `/pricing`                     | Marketing, static, indexed         |
+| `/login`                            | Google sign-in                     |
+| `/packages`, `/quotes`, `/settings` | Signed-in app, not indexed         |
+| `/q/[id]`                           | Customer quote link, not indexed   |
+| `/styleguide`                       | Tokens and components, not indexed |
 
 ## Deploy
 

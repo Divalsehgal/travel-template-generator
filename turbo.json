@@ -1,0 +1,16 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "globalDependencies": [".env"],
+  "tasks": {
+    "dev": { "cache": false, "persistent": true },
+    "build": {
+      "env": ["SITE_URL", "GOOGLE_SITE_VERIFICATION", "NEXT_PUBLIC_GTM_ID", "VERCEL_*", "VITE_*"],
+      "outputs": [".next/**", "!.next/cache/**"]
+    },
+    "typecheck": {},
+    "lint": {},
+    "test": {},
+    "test:coverage": { "outputs": ["coverage/**"] },
+    "check:contrast": {}
+  }
+}
