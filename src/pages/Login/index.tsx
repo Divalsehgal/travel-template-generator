@@ -29,13 +29,13 @@ const Login = () => {
           >
             landscape
           </span>
-          <h1 className={styles["login__title"]}>Trip Doc</h1>
+          <h1 className={styles["login__title"]}>Quotes</h1>
         </div>
 
         <div className={styles["login__content"]}>
-          <h2 className={styles["login__heading"]}>Welcome Back</h2>
+          <h2 className={styles["login__heading"]}>Sign in</h2>
           <p className={styles["login__description"]}>
-            Sign in to create and manage your trek itinerary PDFs
+            Send travel quotes with the itinerary, price and a link the customer can accept
           </p>
 
           {error && (
@@ -89,19 +89,19 @@ const Login = () => {
         </div>
 
         <div className={styles["login__footer"]}>
-          <p>Create beautiful trek itineraries in minutes</p>
+          <p>From enquiry to quote in about a minute</p>
           <div className={styles["login__features"]}>
             <div className={styles["login__feature"]}>
               <span className="material-symbols-outlined">edit_document</span>
-              <span>Easy Editor</span>
+              <span>Itinerary</span>
             </div>
             <div className={styles["login__feature"]}>
               <span className="material-symbols-outlined">picture_as_pdf</span>
-              <span>PDF Export</span>
+              <span>PDF quote</span>
             </div>
             <div className={styles["login__feature"]}>
               <span className="material-symbols-outlined">cloud_sync</span>
-              <span>Cloud Sync</span>
+              <span>Customer link</span>
             </div>
           </div>
         </div>
