@@ -1,8 +1,12 @@
 import { useState, useRef } from 'react';
+import { ref, uploadString, getDownloadURL } from 'firebase/storage';
+import { storage } from '../../config/firebase';
+import { useAuth } from '../../hooks/useAuth';
 import ImageCropper from '../ImageCropper';
 import styles from './styles.module.scss';
 
 export default function ImageUpload({ value, onChange, label = "Upload Image", aspect = 4 / 3, format = 'image/png', maxWidth = 1200 }) {
+  const { user } = useAuth();
   const [preview, setPreview] = useState(value || null);
   const [loading, setLoading] = useState(false);
   const [showCropper, setShowCropper] = useState(false);
@@ -39,11 +43,23 @@ export default function ImageUpload({ value, onChange, label = "Upload Image", a
     }
   };
 
-  const handleCropComplete = (croppedImage) => {
-    setPreview(croppedImage);
-    onChange(croppedImage);
+  // Photos live in Storage and the document keeps only the URL, so documents stay far under Firestore's 1 MB limit.
+  const handleCropComplete = async (croppedImage) => {
     setShowCropper(false);
-    // Do NOT clear imageSrc so we can re-crop the original
+    setPreview(croppedImage);
+    setLoading(true);
+    try {
+      const ext = format === 'image/png' ? 'png' : 'jpg';
+      const fileRef = ref(storage, `users/${user.uid}/images/${crypto.randomUUID()}.${ext}`);
+      await uploadString(fileRef, croppedImage, 'data_url');
+      onChange(await getDownloadURL(fileRef));
+    } catch (error) {
+      console.error('Image upload failed:', error);
+      alert('Could not upload the photo. Check your connection and try again.');
+      setPreview(value || null);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleCropCancel = () => {
