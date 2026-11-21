@@ -14,19 +14,9 @@ import {
 } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import { useAuth } from './useAuth';
-import longDemo from '../data/demos/long.json';
-import shortModernDemo from '../data/demos/short-modern.json';
-import shortWavyDemo from '../data/demos/short-wavy.json';
-import shortTechnoDemo from '../data/demos/short-techno.json';
+import sampleDemo from '../data/samplePackage.json';
 import type { Project, ProjectCreate } from '../types/project';
-import type { UseProjectsReturn, DemoVariant } from '../types/hooks';
-
-const DEMO_CONTENT: Record<DemoVariant, unknown> = {
-  long: longDemo,
-  'short-modern': shortModernDemo,
-  'short-wavy': shortWavyDemo,
-  'short-techno': shortTechnoDemo,
-};
+import type { UseProjectsReturn } from '../types/hooks';
 
 // Helper to remove any undefined keys from an object recursively
 const removeUndefinedValues = (obj: any): any => {
@@ -149,8 +139,6 @@ export const useProjects = (): UseProjectsReturn => {
 
     const projectData = {
       ...data,
-      // Default fallback if somehow lost
-      shortBgImage: data.shortBgImage || "https://picsum.photos/1200/1600?random=99",
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp()
     };
@@ -206,9 +194,9 @@ export const useProjects = (): UseProjectsReturn => {
   }, [user]);
 
   // Create a sample project from a demo dataset for new users
-  const createDefaultProject = useCallback(async (variant: DemoVariant = 'long'): Promise<Project> => {
+  const createDefaultProject = useCallback(async (): Promise<Project> => {
     // Remove id, createdAt, updatedAt from demo content as Firestore will generate these
-    const { id: _id, createdAt: _createdAt, updatedAt: _updatedAt, ...projectData } = DEMO_CONTENT[variant] as any;
+    const { id: _id, createdAt: _createdAt, updatedAt: _updatedAt, ...projectData } = sampleDemo as any;
     return await addProject(projectData as ProjectCreate);
   }, [addProject]);
 

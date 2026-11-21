@@ -5,8 +5,10 @@ import { AuthProvider } from './contexts/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import Login from './pages/Login';
 import Projects from './pages/Projects';
-import ProjectForm from './pages/ProjectForm';
-import Preview from './pages/Preview';
+import Package from './pages/Package';
+import Settings from './pages/Settings';
+import { QuotesList, QuoteView } from './pages/Quotes';
+import Quote from './pages/Quote';
 
 export default function App() {
   return (
@@ -28,19 +30,22 @@ export default function App() {
             } />
             <Route path="/projects/new" element={
               <ProtectedRoute>
-                <ProjectForm />
+                <Package />
               </ProtectedRoute>
             } />
             <Route path="/projects/:id/edit" element={
               <ProtectedRoute>
-                <ProjectForm />
+                <Package />
               </ProtectedRoute>
             } />
-            <Route path="/projects/:id/preview" element={
+            <Route path="/projects/:id/quote" element={
               <ProtectedRoute>
-                <Preview />
+                <Quote />
               </ProtectedRoute>
             } />
+            <Route path="/quotes" element={<ProtectedRoute><QuotesList /></ProtectedRoute>} />
+            <Route path="/quotes/:qid" element={<ProtectedRoute><QuoteView /></ProtectedRoute>} />
+            <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
           </Routes>
         </AuthProvider>
       </BrowserRouter>
