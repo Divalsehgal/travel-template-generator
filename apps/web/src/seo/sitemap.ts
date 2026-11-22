@@ -4,6 +4,8 @@ import { escapeHtml } from './text';
 
 interface Entry {
   path: string;
+  /** What llms.txt calls the page */
+  title: string;
   /** The file whose last commit date becomes <lastmod> */
   source: string;
 }
@@ -11,8 +13,8 @@ interface Entry {
 /** One file per section under /sitemaps/<name>.xml. Add a section here when the site grows one. */
 export const SECTIONS: Record<string, Entry[]> = {
   pages: [
-    { path: '/', source: 'apps/web/src/app/(marketing)/page.tsx' },
-    { path: '/pricing/', source: 'apps/web/src/app/(marketing)/pricing/page.tsx' },
+    { path: '/', title: 'Home', source: 'apps/web/src/app/(marketing)/page.tsx' },
+    { path: '/pricing/', title: 'Pricing', source: 'apps/web/src/app/(marketing)/pricing/page.tsx' },
   ],
 };
 

@@ -20,7 +20,7 @@ const jsonLd = graph(
 
 export default function Pricing() {
   return (
-    <main className={styles.page}>
+    <main id="main" className={styles.page}>
       <JsonLd data={jsonLd} />
       <h1>Free while we build it with you.</h1>
       <p className={styles.sub}>Parao does one job. Everything in it today is free during early access.</p>

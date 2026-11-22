@@ -32,3 +32,21 @@ Optional: `NEXT_PUBLIC_SITE_URL` (used for the sitemap, robots and social tags).
 
 Needs a host that runs Next (Vercel is the simplest). Firebase Hosting as configured serves static files only, so it cannot run this.
 Firestore rules live in `firestore.rules`: `firebase deploy --only firestore:rules`.
+
+## Quality gates
+
+`npm run check` runs type-check, lint, tests, the colour-contrast check and Stylelint. CI also runs `format:check`, the production build and SonarCloud.
+
+- **Coverage is 100%** (statements, branches, functions, lines) in every workspace, enforced by `vitest.shared.ts`. A new untested line fails `npm run test:coverage`. Only type declarations, barrel files and CLI scripts are outside it.
+- **Accessibility:** every component and screen is tested with `vitest-axe`, and `check:contrast` fails if any text and background token pair drops under WCAG AA.
+- **Hooks:** a commit runs lint-staged, the type-check and the tests, and its message must follow Conventional Commits.
+
+### SonarCloud
+
+CI analysis is configured in `sonar-project.properties`.
+
+1. Import the repo in SonarCloud, then **turn Automatic Analysis off** (otherwise the CI scan exits with code 3).
+2. Check `sonar.organization` and `sonar.projectKey` match your SonarCloud project.
+3. Add a `SONAR_TOKEN` secret to the GitHub repo.
+4. In SonarCloud, set the quality gate to fail on: coverage on new code below 90%, duplicated lines on new code above 3%, any rating below A, and unreviewed security hotspots.
+   The CI step runs with `qualitygate.wait=true`, so a failing gate fails the build.

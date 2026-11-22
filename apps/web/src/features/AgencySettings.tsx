@@ -1,59 +1,90 @@
 'use client';
 
+import { hasErrors, validateAgency, type Agency } from '@parao/quote';
+import { Button, Card, EmptyState, Field, FieldGroup, Input, PageHeader, Row, SkeletonList, Stack, Textarea, useToast } from '@parao/ui';
 import { useState } from 'react';
-import { Button, Card, Field, Input, PageHeader, Row, Stack, Textarea } from '@parao/ui';
-import type { Agency } from '@parao/quote';
-import ImageUpload from '@/components/ImageUpload';
-import { useAgency } from '@/hooks/useAgency';
+import ImageUpload from '../components/ImageUpload';
+import { useAgency } from '../hooks/useAgency';
 import page from './page.module.scss';
 
 export default function AgencySettings() {
-  const { agency, loading, save } = useAgency();
-  if (loading) return <main className={page.main}>Loading</main>;
+  const { agency, loading, error, save } = useAgency();
+  if (loading) {
+    return (
+      <div className={page.main}>
+        <SkeletonList rows={3} label="Loading agency settings" />
+      </div>
+    );
+  }
+  if (error) {
+    return (
+      <div className={page.main}>
+        <EmptyState
+          title="Could not load your agency settings"
+          actions={
+            <Button variant="primary" onClick={() => globalThis.location.reload()}>
+              Reload
+            </Button>
+          }
+        >
+          Check your connection. Nothing has been lost.
+        </EmptyState>
+      </div>
+    );
+  }
   return <Form agency={agency} save={save} />;
 }
 
 function Form({ agency, save }: { agency: Agency; save: (a: Agency) => Promise<void> }) {
+  const toast = useToast();
   const [a, setA] = useState<Agency>(agency);
-  const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [attempted, setAttempted] = useState(false);
+  const errors = validateAgency(a);
+  const shown = attempted ? errors : {};
 
   const set = <K extends keyof Agency>(k: K, v: Agency[K]) => setA((x) => ({ ...x, [k]: v }));
-  const text = (k: 'name' | 'phone' | 'email' | 'website' | 'gstin', label: string) => (
-    <Field label={label}>
-      <Input value={a[k] ?? ''} onChange={(e) => set(k, e.target.value)} />
+  const text = (k: 'name' | 'phone' | 'email' | 'website' | 'gstin', label: string, props: { autoComplete?: string; inputMode?: 'tel' | 'email' } = {}) => (
+    <Field label={label} error={shown[k]}>
+      <Input value={a[k] ?? ''} onChange={(e) => set(k, e.target.value)} {...props} />
     </Field>
   );
   const num = (k: 'gstPct' | 'advancePct' | 'validDays', label: string) => (
-    <Field label={label}>
+    <Field label={label} error={shown[k]}>
       <Input type="number" min={0} value={a[k]} onChange={(e) => set(k, Number(e.target.value) || 0)} />
     </Field>
   );
 
+  const submit = async () => {
+    setAttempted(true);
+    if (hasErrors(errors)) return toast('Fix the highlighted fields and save again', 'error');
+    setSaving(true);
+    try {
+      await save(a);
+      toast('Agency settings saved', 'success');
+    } catch {
+      toast('Could not save. Check your connection and try again.', 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
-    <main className={page.main}>
-      <PageHeader title="Agency">
-        <Button
-          variant="primary"
-          disabled={!a.name.trim()}
-          onClick={async () => {
-            await save(a);
-            setSaved(true);
-            setTimeout(() => setSaved(false), 2000);
-          }}
-        >
-          {saved ? 'Saved' : 'Save'}
+    <div className={page.main}>
+      <PageHeader title="Agency" description="Set once. Every quote uses these, and you can still change them on a single quote.">
+        <Button variant="primary" loading={saving} onClick={submit}>
+          Save
         </Button>
       </PageHeader>
-      <p className={page.muted}>Set once. Every quote uses these, and you can still change them on a single quote.</p>
 
       <Stack gap={4}>
         <Card>
           <Stack gap={4}>
             <strong>On every quote</strong>
-            {text('name', 'Agency name')}
+            {text('name', 'Agency name', { autoComplete: 'organization' })}
             <Row>
-              {text('phone', 'Phone')}
-              {text('email', 'Email')}
+              {text('phone', 'Phone', { inputMode: 'tel', autoComplete: 'tel' })}
+              {text('email', 'Email', { inputMode: 'email', autoComplete: 'email' })}
             </Row>
             <Row>
               {text('website', 'Website')}
@@ -63,9 +94,9 @@ function Form({ agency, save }: { agency: Agency; save: (a: Agency) => Promise<v
               <Field label="Brand colour">
                 <Input type="color" value={a.color} onChange={(e) => set('color', e.target.value)} />
               </Field>
-              <Field label="Logo">
+              <FieldGroup label="Logo">
                 <ImageUpload value={a.logo} onChange={(v) => set('logo', v)} label="Add logo" aspect={1} format="image/png" maxWidth={240} padding={6} />
-              </Field>
+              </FieldGroup>
             </Row>
           </Stack>
         </Card>
@@ -87,6 +118,6 @@ function Form({ agency, save }: { agency: Agency; save: (a: Agency) => Promise<v
           </Stack>
         </Card>
       </Stack>
-    </main>
+    </div>
   );
 }

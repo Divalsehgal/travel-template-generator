@@ -16,7 +16,8 @@ export const DEMO_AGENCY: Agency = {
 const cover = (seed: string) => `https://picsum.photos/seed/${seed}/1200/400`;
 const days = (rows: [string, string][]) => rows.map(([title, description]) => ({ title, description }));
 
-export const DEMO_PACKAGES: ProjectCreate[] = [
+/** Demo trips always have a price, so quotes made from them need no fallback */
+export const DEMO_PACKAGES: (ProjectCreate & { price: number })[] = [
   {
     title: 'Triund Weekend Trek',
     location: 'McLeodganj, Himachal Pradesh',
@@ -119,7 +120,7 @@ export function demoQuotes(projectIds: string[]): Omit<QuoteRecord, 'id'>[] {
       customer: { name: d.name, phone: d.phone },
       pax: d.pax,
       startDate: d.start,
-      rate: p.price ?? 0,
+      rate: p.price,
       discount: d.discount,
       gstPct: 5,
       advancePct: 25,

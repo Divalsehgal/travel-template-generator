@@ -1,103 +1,97 @@
 'use client';
 
+import { computeTotals, hasPhoneNumber, whatsappLink, type Agency, type Project, type QuoteStatus } from '@parao/quote';
+import { Button, EmptyState, Notice, PageHeader, Skeleton, SkeletonList, useToast } from '@parao/ui';
 import Link from 'next/link';
 import { useRef, useState } from 'react';
-import { Button, Card, Field, Input, Notice, PageHeader, Row, Stack, Textarea } from '@parao/ui';
-import { computeTotals, whatsappLink } from '@parao/quote';
-import type { Project, Agency, QuoteData, QuoteStatus } from '@parao/quote';
-import QuoteDocument from '@/components/QuoteDocument';
-import { useProjects } from '@/hooks/useFirestoreProjects';
-import { useProjectLoader } from '@/hooks/useProjectLoader';
-import { useAgency } from '@/hooks/useAgency';
-import { useQuotes } from '@/hooks/useQuotes';
-import { useQuotePrint } from '@/hooks/useQuotePrint';
 import { shareUrl } from '@/lib/share';
+import FittedQuote from '../components/FittedQuote';
+import { useAgency } from '../hooks/useAgency';
+import { useProjects } from '../hooks/useFirestoreProjects';
+import { useProjectLoader } from '../hooks/useProjectLoader';
+import { useQuoteDraft } from '../hooks/useQuoteDraft';
+import { useQuotePrint } from '../hooks/useQuotePrint';
+import { useQuotes } from '../hooks/useQuotes';
 import page from './page.module.scss';
 import styles from './QuoteBuilder.module.scss';
+import QuoteForm from './QuoteForm';
 
 function Builder({ project, agency, hasAgency }: { project: Project; agency: Agency; hasAgency: boolean }) {
   const { updateProject } = useProjects();
   const { add, update } = useQuotes();
+  const toast = useToast();
   const printRef = useRef<HTMLDivElement>(null);
-  const [today] = useState(() => new Date());
-  const [number] = useState(() => `Q-${new Date().toISOString().slice(2, 10).replaceAll('-', '')}-${String(Date.now()).slice(-3)}`);
-  const [qid, setQid] = useState<string | null>(null);
-
-  const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [pax, setPax] = useState(2);
-  const [startDate, setStartDate] = useState('');
-  const [rate, setRate] = useState(project.price ?? 0);
-  const [discount, setDiscount] = useState(0);
-  const [gstPct, setGstPct] = useState(agency.gstPct);
-  const [advancePct, setAdvancePct] = useState(agency.advancePct);
-  const [validDays, setValidDays] = useState(agency.validDays);
-  const [exclusions, setExclusions] = useState(agency.exclusions);
-  const [terms, setTerms] = useState(agency.terms);
-
-  const data: QuoteData = {
-    number,
-    createdAt: today.toISOString(),
-    validTill: new Date(today.getTime() + validDays * 86400000).toISOString(),
-    customer: { name, phone },
-    pax,
-    startDate: startDate || undefined,
-    rate,
-    discount,
-    gstPct,
-    advancePct,
-    exclusions,
-    terms,
-    agency,
-    trip: {
-      title: project.title,
-      location: project.location,
-      duration: project.duration,
-      image: project.image,
-      itinerary: project.itinerary,
-      inclusions: project.inclusions,
-    },
-  };
-  const ready = name.trim() !== '' && rate > 0;
+  const { draft, set, data } = useQuoteDraft(project, agency);
+  const [quoteId, setQuoteId] = useState<string | null>(null);
+  const [busy, setBusy] = useState<'pdf' | 'whatsapp' | null>(null);
+  const [attempted, setAttempted] = useState(false);
   const print = useQuotePrint(printRef, data);
+
+  const nameError = draft.name.trim() ? undefined : 'Add the customer’s name';
+  const priceError = draft.rate > 0 ? undefined : 'Add a price per person';
+  const missing = nameError ?? priceError;
 
   // First action creates the record; later ones update it, so one quote is never saved twice.
   const persist = async (status: QuoteStatus) => {
     const patch = { ...data, projectId: project.id, total: computeTotals(data).total };
-    if (qid) {
-      await update(qid, status === 'sent' ? { ...patch, status } : patch);
-      return qid;
+    if (quoteId) {
+      await update(quoteId, status === 'sent' ? { ...patch, status } : patch);
+      return quoteId;
     }
     const id = await add({ ...patch, status });
-    setQid(id);
+    setQuoteId(id);
     return id;
   };
 
-  const sendWhatsApp = async () => {
-    const w = window.open('', '_blank'); // opened first so the browser doesn't treat it as a popup
-    const id = await persist('sent');
-    if (w) w.location.href = whatsappLink(data, shareUrl(id));
-  };
-  const download = async () => {
-    await persist('draft');
-    print();
+  const run = async (kind: 'pdf' | 'whatsapp', action: () => Promise<void>) => {
+    if (missing) return setAttempted(true);
+    setBusy(kind);
+    try {
+      await action();
+    } catch {
+      toast('Could not save the quote. Check your connection and try again.', 'error');
+    } finally {
+      setBusy(null);
+    }
   };
 
-  const n =
-    (set: (v: number) => void, min = 0) =>
-    (e: React.ChangeEvent<HTMLInputElement>) =>
-      set(Math.max(Number(e.target.value) || 0, min));
+  const download = () =>
+    run('pdf', async () => {
+      await persist('draft');
+      print();
+    });
+
+  const sendWhatsApp = () =>
+    run('whatsapp', async () => {
+      const w = window.open('', '_blank'); // opened first so the browser doesn't treat it as a popup
+      const id = await persist('sent');
+      if (w) w.location.href = whatsappLink(data, shareUrl(id));
+      toast('Quote saved and ready to send', 'success');
+    });
+
+  const canWhatsApp = hasPhoneNumber(draft.phone);
 
   return (
     <div className={page.wide}>
-      <PageHeader title={`Quote for ${project.title}`}>
-        <Button disabled={!ready} onClick={download}>
+      <PageHeader title={`Quote for ${project.title}`} description={attempted && missing ? missing : 'Fill in the enquiry; the quote updates as you type.'}>
+        <Button loading={busy === 'pdf'} onClick={download}>
           Download PDF
         </Button>
-        <Button variant="primary" disabled={!ready || !phone.replaceAll(/\D/g, '')} onClick={sendWhatsApp}>
+        <Button
+          variant="primary"
+          loading={busy === 'whatsapp'}
+          disabled={!canWhatsApp}
+          aria-describedby={canWhatsApp ? undefined : 'whatsapp-hint'}
+          onClick={sendWhatsApp}
+        >
           Send on WhatsApp
         </Button>
       </PageHeader>
+      {!canWhatsApp && (
+        <p id="whatsapp-hint" className={styles.hint}>
+          Add the customer’s WhatsApp number to send the quote.
+        </p>
+      )}
       {!hasAgency && (
         <Notice>
           Your agency name and contact are blank on this quote. <Link href="/settings">Set up agency</Link>
@@ -105,84 +99,52 @@ function Builder({ project, agency, hasAgency }: { project: Project; agency: Age
       )}
 
       <div className={styles.layout}>
-        <Card className={styles.form}>
-          <form onSubmit={(e) => e.preventDefault()}>
-            <Stack gap={4}>
-              <strong>Enquiry</strong>
-              <Field label="Name">
-                <Input value={name} onChange={(e) => setName(e.target.value)} />
-              </Field>
-              <Field label="WhatsApp number">
-                <Input value={phone} inputMode="tel" onChange={(e) => setPhone(e.target.value)} />
-              </Field>
-              <Row>
-                <Field label="Travellers">
-                  <Input type="number" min={1} value={pax} onChange={n(setPax, 1)} />
-                </Field>
-                <Field label="Start date">
-                  <Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
-                </Field>
-              </Row>
-
-              <strong>Price</strong>
-              <Row>
-                <Field label="Per person (₹)">
-                  <Input type="number" value={rate || ''} onChange={n(setRate)} />
-                </Field>
-                <Field label="Discount (₹)">
-                  <Input type="number" value={discount || ''} onChange={n(setDiscount)} />
-                </Field>
-              </Row>
-              {rate > 0 && rate !== project.price && (
-                <Button variant="ghost" onClick={() => updateProject(project.id, { price: rate })}>
-                  Save ₹{rate} as the package price
-                </Button>
-              )}
-              <Row>
-                <Field label="GST %">
-                  <Input type="number" value={gstPct} onChange={n(setGstPct)} />
-                </Field>
-                <Field label="Advance %">
-                  <Input type="number" value={advancePct} onChange={n(setAdvancePct)} />
-                </Field>
-                <Field label="Valid (days)">
-                  <Input type="number" value={validDays} onChange={n(setValidDays, 1)} />
-                </Field>
-              </Row>
-
-              <details>
-                <summary className={page.summary}>Edit wording for this quote</summary>
-                <Stack gap={4} style={{ marginTop: 12 }}>
-                  <Field label="Not included">
-                    <Textarea rows={4} value={exclusions} onChange={(e) => setExclusions(e.target.value)} />
-                  </Field>
-                  <Field label="Terms">
-                    <Textarea rows={4} value={terms} onChange={(e) => setTerms(e.target.value)} />
-                  </Field>
-                </Stack>
-              </details>
-            </Stack>
-          </form>
-        </Card>
-
-        <div className={styles.stage}>
-          <QuoteDocument ref={printRef} data={data} />
-        </div>
+        <QuoteForm
+          draft={draft}
+          set={set}
+          packagePrice={project.price}
+          nameError={attempted ? nameError : undefined}
+          priceError={attempted ? priceError : undefined}
+          onSavePrice={() =>
+            updateProject(project.id, { price: draft.rate }).then(
+              () => toast('Package price updated', 'success'),
+              () => toast('Could not update the price', 'error'),
+            )
+          }
+        />
+        <FittedQuote data={data} printRef={printRef} />
       </div>
     </div>
   );
 }
 
 export default function QuoteBuilder({ id }: { id: string }) {
-  const { project, isLoading } = useProjectLoader(id);
-  const { agency, exists, loading } = useAgency();
+  const { project, isLoading, error } = useProjectLoader(id);
+  const { agency, exists, loading, error: agencyError } = useAgency();
 
-  if (isLoading || loading) return <main className={page.main}>Loading</main>;
-  if (!project)
+  if (isLoading || loading) {
     return (
-      <main className={page.main}>
-        Package not found. <Link href="/packages">Back to packages</Link>
-      </main>
+      <div className={page.wide}>
+        <Skeleton width={320} height={32} />
+        <SkeletonList rows={3} label="Loading quote builder" />
+      </div>
     );
+  }
+  if (error || agencyError || !project) {
+    return (
+      <div className={page.main}>
+        <EmptyState
+          title={error || agencyError ? 'Could not load this package' : 'Package not found'}
+          actions={
+            <Button variant="primary" href="/packages">
+              Back to packages
+            </Button>
+          }
+        >
+          {error || agencyError ? 'Check your connection and try again.' : 'It may have been deleted.'}
+        </EmptyState>
+      </div>
+    );
+  }
   return <Builder project={project} agency={agency} hasAgency={exists} />;
 }

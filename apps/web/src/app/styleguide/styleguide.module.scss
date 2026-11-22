@@ -67,8 +67,11 @@
   display: grid;
   gap: var(--s-3);
 
-  h1 {
+  .sampleDisplay {
+    font-family: var(--font-display);
     font-size: var(--text-hero);
+    font-weight: 600;
+    line-height: 1.1;
   }
 
   h2 {

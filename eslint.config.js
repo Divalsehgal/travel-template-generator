@@ -87,6 +87,10 @@ export default tseslint.config(
       'vitest/expect-expect': 'error',
       'max-lines-per-function': 'off',
       '@typescript-eslint/no-non-null-assertion': 'off',
+      // Mocks stand in for async or class-shaped APIs without doing anything
+      'require-await': 'off',
+      '@typescript-eslint/no-empty-function': 'off',
+      '@typescript-eslint/no-extraneous-class': 'off',
     },
   },
 

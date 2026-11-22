@@ -30,7 +30,7 @@ const quote = (over: Partial<QuoteData> = {}): QuoteData => ({
 describe('QuoteDocument', () => {
   it('shows the trip, the customer and the quote number', () => {
     render(<QuoteDocument data={quote()} />);
-    expect(screen.getByRole('heading', { level: 1, name: 'Triund Trek' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Triund Trek' })).toBeInTheDocument();
     expect(screen.getByText('Aarav Mehta')).toBeInTheDocument();
     expect(screen.getByText('Quotation Q-261122-001')).toBeInTheDocument();
   });

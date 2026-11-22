@@ -13,9 +13,9 @@ const PAGE_STYLE = `
   @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 `;
 
-export const useQuotePrint = (ref: React.RefObject<HTMLDivElement | null>, q: QuoteData) =>
+export const useQuotePrint = (ref: React.RefObject<HTMLDivElement | null>, q?: QuoteData) =>
   useReactToPrint({
     contentRef: ref,
-    documentTitle: `Quote_${q.customer.name || 'Guest'}_${q.trip.title}`.replaceAll(/\s+/g, '_'),
+    documentTitle: `Quote_${q?.customer.name || 'Guest'}_${q?.trip.title ?? 'Trip'}`.replaceAll(/\s+/g, '_'),
     pageStyle: PAGE_STYLE,
   });

@@ -20,6 +20,10 @@ describe('stripMarkdown', () => {
     expect(stripMarkdown('a [b] c [d](e')).toBe('a [b] c [d](e');
   });
 
+  it('handles a link at the very end of the text', () => {
+    expect(stripMarkdown('see [pricing](/pricing)')).toBe('see pricing');
+  });
+
   it('copes with an unclosed bracket', () => {
     expect(stripMarkdown('open [ never closed')).toBe('open [ never closed');
   });

@@ -12,11 +12,11 @@ export default function LoginCard() {
   const router = useRouter();
 
   useEffect(() => {
-    if (user && !loading) router.replace('/packages');
+    if (user && !loading) router.replace('/dashboard');
   }, [user, loading, router]);
 
   return (
-    <main className={styles.page}>
+    <main id="main" className={styles.page}>
       <div className={styles.card}>
         <Link href="/" aria-label="Parao home">
           <Logo size={32} />

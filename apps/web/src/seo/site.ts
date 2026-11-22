@@ -11,13 +11,14 @@ export const SITE_URL = (() => {
 })();
 
 /** Private or per-customer pages. They stay out of the sitemap and get a noindex tag. */
-export const NOINDEX_ROUTES = ['/login', '/packages', '/quotes', '/settings', '/q', '/styleguide'];
+export const NOINDEX_ROUTES = ['/login', '/dashboard', '/packages', '/quotes', '/settings', '/q', '/styleguide'];
 
 /** A leading and a trailing slash (the site uses trailingSlash), except for files such as /sitemap.xml. */
 export function normalizePath(path: string): string {
   const segments = path.split('/').filter(Boolean);
   if (segments.length === 0) return '/';
-  const last = segments.at(-1) ?? '';
+  // segments is not empty here, so the last one always exists
+  const last = segments.at(-1) as string;
   return '/' + segments.join('/') + (last.includes('.') ? '' : '/');
 }
 

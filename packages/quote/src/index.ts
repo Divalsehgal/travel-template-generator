@@ -4,3 +4,6 @@ export * from './calc';
 export * from './format';
 export * from './whatsapp';
 export * from './demo';
+export * from './validate';
+export * from './summary';
+export * from './dashboard';

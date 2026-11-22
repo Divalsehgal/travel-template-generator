@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { DEFAULT_AGENCY, type Agency } from '@parao/quote';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { useCallback, useEffect, useState } from 'react';
 import { db } from '../config/firebase';
 import { useAuth } from './useAuth';
 
@@ -11,17 +11,22 @@ export const useAgency = () => {
   const [agency, setAgency] = useState<Agency>(DEFAULT_AGENCY);
   const [exists, setExists] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
 
   useEffect(() => {
     if (!user) return;
-    void getDoc(doc(db, 'users', user.uid, 'agency', 'profile'))
+    let live = true;
+    getDoc(doc(db, 'users', user.uid, 'agency', 'profile'))
       .then((snap) => {
-        if (snap.exists()) {
-          setAgency({ ...DEFAULT_AGENCY, ...(snap.data() as Partial<Agency>) });
-          setExists(true);
-        }
+        if (!live || !snap.exists()) return;
+        setAgency({ ...DEFAULT_AGENCY, ...(snap.data() as Partial<Agency>) });
+        setExists(true);
       })
-      .finally(() => setLoading(false));
+      .catch((e: unknown) => live && setError(e instanceof Error ? e : new Error('Could not load agency')))
+      .finally(() => live && setLoading(false));
+    return () => {
+      live = false;
+    };
   }, [user]);
 
   const save = useCallback(
@@ -35,5 +40,5 @@ export const useAgency = () => {
     [user],
   );
 
-  return { agency, exists, loading, save };
+  return { agency, exists, loading, error, save };
 };

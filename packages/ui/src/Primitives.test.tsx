@@ -7,6 +7,7 @@ import { List, ListItem, Thumb } from './List';
 import { Logo, LogoMark } from './Logo';
 import { Notice } from './Notice';
 import { Perforation } from './Perforation';
+import { axe } from './test/axe';
 
 describe('Card and Notice', () => {
   it('wraps content in a section', () => {
@@ -97,5 +98,28 @@ describe('Brand pieces', () => {
   it('hides the decorative tear line from assistive tech', () => {
     const { container } = render(<Perforation />);
     expect(container.firstChild).toHaveAttribute('aria-hidden', 'true');
+  });
+});
+
+describe('accessibility of the primitives', () => {
+  it('has no automatically detectable violations', async () => {
+    const { container } = render(
+      <main>
+        <PageHeader title="Packages" description="Trips you quote often">
+          <button>New</button>
+        </PageHeader>
+        <Notice>Set up your agency</Notice>
+        <EmptyState title="No packages yet" actions={<button>Add one</button>}>
+          A package is a trip.
+        </EmptyState>
+        <List>
+          <ListItem title="Triund" meta="3 Days">
+            <button>Edit</button>
+          </ListItem>
+        </List>
+        <Logo />
+      </main>,
+    );
+    expect(await axe(container)).toHaveNoViolations();
   });
 });

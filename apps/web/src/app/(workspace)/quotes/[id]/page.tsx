@@ -1,4 +1,4 @@
-import { QuoteView } from '@/features/Quotes';
+import QuoteView from '@/features/QuoteView';
 
 export const metadata = { title: 'Quote' };
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {

@@ -1,5 +1,24 @@
 import type { Metadata } from 'next';
-import { Button, Card, EmptyState, Field, Input, List, ListItem, Logo, LogoMark, Notice, Perforation, Select, StatusPill, Textarea, Thumb } from '@parao/ui';
+import {
+  Button,
+  Card,
+  EmptyState,
+  Field,
+  Input,
+  List,
+  ListItem,
+  Logo,
+  LogoMark,
+  Notice,
+  Perforation,
+  Select,
+  Skeleton,
+  SkeletonList,
+  Stat,
+  StatusPill,
+  Textarea,
+  Thumb,
+} from '@parao/ui';
 import styles from './styleguide.module.scss';
 
 export const metadata: Metadata = { title: 'Style guide', robots: { index: false, follow: false } };
@@ -28,7 +47,7 @@ export default function Styleguide() {
         <Logo size={36} />
         <h1>Style guide</h1>
         <p>
-          Tokens live in <code>src/design/tokens.css</code>. Components live in <code>src/components/ui</code>. Nothing else sets colour, type or spacing.
+          Tokens live in <code>packages/ui/src/tokens.css</code>. Components live in <code>packages/ui/src</code>. Nothing else sets colour, type or spacing.
         </p>
       </header>
 
@@ -55,7 +74,7 @@ export default function Styleguide() {
       <section>
         <h2>Type</h2>
         <div className={styles.type}>
-          <h1>Quote the trip before they ask</h1>
+          <p className={styles.sampleDisplay}>Quote the trip before they ask</p>
           <h2>Bricolage Grotesque, headlines</h2>
           <p>Instrument Sans for everything you read, with tabular figures so prices line up: ₹13,125 ₹3,33,900 ₹48,825</p>
         </div>
@@ -104,6 +123,16 @@ export default function Styleguide() {
             <Textarea rows={3} defaultValue="One item per line" />
           </Field>
         </Card>
+      </section>
+
+      <section>
+        <h2>Loading and figures</h2>
+        <div className={styles.row}>
+          <Stat label="Waiting for a reply" value="₹48,825" hint="2 sent" />
+          <Stat label="Accepted" value="₹3,33,900" hint="1 quote" />
+        </div>
+        <Skeleton width={240} height={24} />
+        <SkeletonList rows={2} label="Loading example" />
       </section>
 
       <section>

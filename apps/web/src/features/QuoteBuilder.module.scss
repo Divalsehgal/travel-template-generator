@@ -17,8 +17,9 @@
     position: static;
   }
 }
-// A4 is a fixed width; let it scroll sideways on narrow screens rather than reflow
-.stage {
-  padding-bottom: var(--s-6);
-  overflow-x: auto;
+
+.hint {
+  margin: calc(-1 * var(--s-3)) 0 var(--s-4);
+  font-size: var(--text-sm);
+  color: var(--ink-500);
 }

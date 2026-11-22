@@ -25,7 +25,8 @@ export function workspaceConfig({ node = {}, dom = {}, coverage = {}, alias = {}
         reporter: ['text-summary', 'lcov'],
         include: coverage.include ?? ['src/**'],
         exclude: ['**/*.test.{ts,tsx}', '**/index.ts', '**/*.d.ts', ...(coverage.exclude ?? [])],
-        thresholds: { lines: 90, statements: 90, functions: 90, branches: 85 },
+        // Everything is covered, so the bar is 100: a new untested line fails the build instead of quietly lowering a percentage
+        thresholds: { lines: 100, statements: 100, functions: 100, branches: 100 },
       },
       projects: [
         { extends: true, test: { name: 'node', include: ['src/**/*.test.ts'], environment: 'node', ...node } },

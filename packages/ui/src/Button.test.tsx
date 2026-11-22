@@ -27,4 +27,30 @@ describe('Button', () => {
     expect(screen.getByRole('button', { name: 'Go' }).className).toContain('accent');
     expect(screen.getByRole('button', { name: 'Go' }).className).toContain('lg');
   });
+
+  it('keeps its accessible name and description when it is a link', () => {
+    render(
+      <Button href="/x" aria-label="Nudge Priya on WhatsApp" aria-describedby="why">
+        Nudge
+      </Button>,
+    );
+    const link = screen.getByRole('link', { name: 'Nudge Priya on WhatsApp' });
+    expect(link).toHaveAttribute('aria-describedby', 'why');
+  });
+
+  it('opens an external link in a new tab that can not reach back', () => {
+    render(
+      <Button href="https://wa.me/91" external>
+        WhatsApp
+      </Button>,
+    );
+    const link = screen.getByRole('link', { name: 'WhatsApp' });
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+
+  it('keeps an ordinary link in the same tab', () => {
+    render(<Button href="/x">Go</Button>);
+    expect(screen.getByRole('link', { name: 'Go' })).not.toHaveAttribute('target');
+  });
 });

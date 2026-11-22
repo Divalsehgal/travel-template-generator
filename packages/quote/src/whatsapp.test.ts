@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_AGENCY } from './agency';
 import type { QuoteData } from './types';
-import { whatsappLink } from './whatsapp';
+import { agencyWhatsappLink, telLink, whatsappLink, whatsappNudgeLink } from './whatsapp';
 
 const quote = (over: Partial<QuoteData> = {}): QuoteData => ({
   number: 'Q-1',
@@ -48,5 +48,35 @@ describe('whatsappLink', () => {
 
   it('uses the singular for one traveller', () => {
     expect(decode(whatsappLink(quote({ pax: 1 }), 'u'))).toContain('1 traveller:');
+  });
+});
+
+describe('whatsappNudgeLink', () => {
+  it('writes a short check-in with the trip, the link and the agency name', () => {
+    const link = whatsappNudgeLink(quote(), 'https://x/q/1');
+    expect(link).toMatch(/^https:\/\/wa\.me\/919876543210\?/);
+    const text = decode(link);
+    expect(text).toContain('just checking in on the quote for Triund Trek');
+    expect(text).toContain('https://x/q/1');
+    expect(text).toContain('Himalayan Trails');
+  });
+
+  it('keeps longer numbers as given', () => {
+    expect(whatsappNudgeLink(quote({ customer: { name: 'A', phone: '+44 7700 900123' } }), 'u')).toMatch(/^https:\/\/wa\.me\/447700900123\?/);
+  });
+});
+
+describe('agencyWhatsappLink', () => {
+  it('opens a chat with the agency about the trip', () => {
+    const link = agencyWhatsappLink({ name: 'Himalayan Trails', phone: '98765 43210' }, 'Triund Trek');
+    expect(link).toMatch(/^https:\/\/wa\.me\/919876543210\?text=/);
+    expect(decode(link)).toBe('Hi Himalayan Trails, I have a question about the quote for Triund Trek.');
+  });
+});
+
+describe('telLink', () => {
+  it('keeps digits and a leading plus, dropping spaces and brackets', () => {
+    expect(telLink(' +91 (98765) 43210 ')).toBe('tel:+919876543210');
+    expect(telLink('98765 43210')).toBe('tel:9876543210');
   });
 });

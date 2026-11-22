@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { ImagePlus } from 'lucide-react';
-import { Button } from '@parao/ui';
+import { Button, useToast } from '@parao/ui';
 import ImageCropper from '../ImageCropper';
 import styles from './styles.module.scss';
 
@@ -23,10 +23,11 @@ export default function ImageUpload({ value, onChange, label = 'Add photo', aspe
   const [cropping, setCropping] = useState(false);
   const [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const toast = useToast();
 
   const pick = (file?: File) => {
     if (!file) return;
-    if (!file.type.startsWith('image/')) return alert('Please choose an image file');
+    if (!file.type.startsWith('image/')) return toast('Please choose an image file', 'error');
     const reader = new FileReader();
     reader.onload = () => {
       setSource(String(reader.result));
@@ -48,7 +49,7 @@ export default function ImageUpload({ value, onChange, label = 'Add photo', aspe
       onChange((await res.json()).secure_url);
     } catch (error) {
       console.error('Image upload failed:', error);
-      alert('Could not upload the photo. Check your connection and try again.');
+      toast('Could not upload the photo. Check your connection and try again.', 'error');
       setPreview(value || '');
     } finally {
       setBusy(false);

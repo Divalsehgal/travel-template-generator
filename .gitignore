@@ -31,3 +31,4 @@ graphify-out
 .turbo
 coverage
 *.tsbuildinfo
+eslint-report.json

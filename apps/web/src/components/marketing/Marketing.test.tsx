@@ -45,14 +45,14 @@ describe('Faq', () => {
 describe('LiveQuote', () => {
   it('starts on the first trip with four travellers', () => {
     render(<LiveQuote />);
-    expect(screen.getByRole('heading', { level: 1, name: 'Triund Weekend Trek' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Triund Weekend Trek' })).toBeInTheDocument();
     expect(screen.getByText('4 travellers')).toBeInTheDocument();
   });
 
   it('changes the quote when the trip changes', async () => {
     render(<LiveQuote />);
     await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Trip' }), '1');
-    expect(screen.getByRole('heading', { level: 1, name: 'Spiti Valley Circuit' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Spiti Valley Circuit' })).toBeInTheDocument();
   });
 
   it('adds and removes travellers, never below one or above twenty', async () => {

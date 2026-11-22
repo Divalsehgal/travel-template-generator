@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-import { collection, doc, getDoc, getDocs, addDoc, updateDoc, setDoc, orderBy, query } from 'firebase/firestore';
 import type { QuoteRecord } from '@parao/quote';
+import { addDoc, collection, doc, getDoc, getDocs, orderBy, query, setDoc, updateDoc } from 'firebase/firestore';
+import { useCallback, useEffect, useState } from 'react';
 import { db } from '../config/firebase';
 import { useAuth } from './useAuth';
 
@@ -12,6 +12,8 @@ export const useQuotes = () => {
   const { user } = useAuth();
   const [quotes, setQuotes] = useState<QuoteRecord[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   const uid = user?.uid;
   const requireUid = useCallback(() => {
@@ -34,6 +36,7 @@ export const useQuotes = () => {
 
   useEffect(() => {
     if (!user) return;
+    let live = true;
     (async () => {
       const snap = await getDocs(query(col(), orderBy('createdAt', 'desc')));
       const list = snap.docs.map((d) => ({ ...(d.data() as QuoteRecord), id: d.id }));
@@ -44,19 +47,28 @@ export const useQuotes = () => {
           const pub = await getDoc(doc(db, 'publicQuotes', q.id)).catch(() => null);
           const p = pub?.exists() ? (pub.data() as Partial<QuoteRecord>) : null;
           if (!p || (p.viewedAt === q.viewedAt && p.acceptedAt === q.acceptedAt)) return q;
-          const patch: Partial<QuoteRecord> = {
-            viewedAt: p.viewedAt,
-            acceptedAt: p.acceptedAt,
-            ...(p.acceptedAt && { status: 'accepted' as const }),
-          };
+          const patch: Partial<QuoteRecord> = { viewedAt: p.viewedAt, acceptedAt: p.acceptedAt, ...(p.acceptedAt && { status: 'accepted' as const }) };
           await updateDoc(doc(db, 'users', user.uid, 'quotes', q.id), clean(patch));
           return { ...q, ...patch };
         }),
       );
-      setQuotes(synced);
-      setLoading(false);
-    })().catch(() => setLoading(false));
-  }, [user, col]);
+      if (live) {
+        setQuotes(synced);
+        setError(null);
+      }
+    })()
+      .catch((e: unknown) => live && setError(e instanceof Error ? e : new Error('Could not load quotes')))
+      .finally(() => live && setLoading(false));
+    return () => {
+      live = false;
+    };
+  }, [user, col, attempt]);
+
+  /** Tries the list again after a failure */
+  const reload = useCallback(() => {
+    setLoading(true);
+    setAttempt((n) => n + 1);
+  }, []);
 
   const add = useCallback(
     async (q: Omit<QuoteRecord, 'id'>) => {
@@ -84,5 +96,5 @@ export const useQuotes = () => {
     [requireUid],
   );
 
-  return { quotes, loading, add, update, get };
+  return { quotes, loading, error, reload, add, update, get };
 };

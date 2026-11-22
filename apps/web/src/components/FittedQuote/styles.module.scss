@@ -1,0 +1,10 @@
+.stage {
+  min-width: 0;
+  padding-bottom: var(--s-6);
+}
+
+// Centred in the stage; zoom (set inline) shrinks it on narrow screens instead of scrolling sideways
+.sheet {
+  width: fit-content;
+  margin: 0 auto;
+}

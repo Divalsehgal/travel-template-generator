@@ -21,7 +21,7 @@ export function LiveQuote() {
     customer: { name: 'Aarav Mehta', phone: '' },
     pax,
     startDate: '2027-01-15',
-    rate: p.price ?? 0,
+    rate: p.price,
     discount: 0,
     gstPct: 5,
     advancePct: 25,

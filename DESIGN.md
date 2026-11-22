@@ -33,11 +33,16 @@ Single source of truth. Components read these; nothing sets raw colour, size or 
 
 The agency's own brand colour is separate from Parao's: it colours the **quote document only**, so a quote looks like the agency's, not ours.
 
-## Components (`src/components/ui`)
+## Components (`packages/ui/src`)
 
-Button (primary, secondary, ghost, accent; renders a link when given `href`), Field with Input, Textarea and Select, Card, StatusPill, Notice, Perforation, EmptyState, List and ListItem and Thumb, Stack, Row and PageHeader, Logo and LogoMark.
-Other shared pieces: `QuoteDocument` (the printable quote), `ImageUpload` and `ImageCropper`, `AppShell`, and `components/marketing/*`.
-See them all at `/styleguide`.
+- **Actions:** Button (primary, secondary, ghost, accent; a link when given `href`, `external` for other sites, `loading` for a running action).
+- **Forms:** Field (label, hint and an inline error wired with `aria-invalid` and `aria-describedby`), FieldGroup for multi-part controls such as a photo picker, Input, Textarea, Select.
+- **Structure:** Card, List and ListItem and Thumb, Stack, Row, PageHeader (with an optional description), EmptyState, Stat.
+- **Feedback:** Skeleton and SkeletonList (one announcement per list), ToastProvider and useToast (polite live region; errors use `alert` and stay longer), Dialog and ConfirmDialog (the browser's modal `<dialog>`: focus trap, Escape, focus restore), Notice, StatusPill, SkipLink.
+- **Brand:** Logo, LogoMark, Perforation.
+
+App-level pieces live in `apps/web/src/components`: `QuoteDocument` (the printable quote), `FittedQuote` (scales it to the screen), `ImageUpload` and `ImageCropper`, `AppShell`, `marketing/*`.
+See them at `/styleguide`.
 
 ## Rules
 
@@ -45,3 +50,7 @@ See them all at `/styleguide`.
 2. New values go in `tokens.css` first.
 3. CSS Modules in Next require every selector to contain a local class: no bare `thead`, `a`, `td` rules.
 4. Print: the quote is a table so `thead` and `tfoot` repeat on every page. Anything that must not split gets `break-inside: avoid`.
+5. Every loading state is a skeleton, every failure is an error state with a way to retry, and no screen uses `alert()` or `confirm()`: use `useToast` and `ConfirmDialog`.
+6. One `<h1>` per page. The quote document's own title is an `<h2>`.
+7. A `<label>` names one control. A control made of several parts gets a `FieldGroup`.
+8. Every component has an automated accessibility check (`vitest-axe`) in its tests; contrast is enforced by `npm run check:contrast`.

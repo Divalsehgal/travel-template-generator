@@ -39,6 +39,12 @@ jobs:
       - run: npm run lint:styles
       - run: npm run format:check
       - run: npx turbo run build
-      # Skipped when SONAR_TOKEN is missing (forks, Dependabot) instead of failing
+      # ESLint's findings, in the format Sonar imports (sonar.eslint.reportPaths). Lint itself already passed above.
+      - run: npx eslint apps packages -f json -o eslint-report.json
+        if: env.SONAR_TOKEN != ''
+      # Skipped when SONAR_TOKEN is missing (forks, Dependabot) instead of failing.
+      # qualitygate.wait makes this step fail when the SonarCloud quality gate fails, so a bad PR can not merge.
       - uses: SonarSource/sonarqube-scan-action@v6
         if: env.SONAR_TOKEN != ''
+        with:
+          args: -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=300

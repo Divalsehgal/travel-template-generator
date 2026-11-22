@@ -39,7 +39,7 @@ export default function QuoteDocument({ data: q, ref }: { data: QuoteData; ref?:
             <td>
               {q.trip.image && <img className={styles.cover} src={q.trip.image} alt="" />}
 
-              <h1 className={styles.title}>{q.trip.title}</h1>
+              <h2 className={styles.title}>{q.trip.title}</h2>
               <p className={styles.sub}>{[q.trip.location, q.trip.duration].filter(Boolean).join('  ·  ')}</p>
 
               <dl className={styles.facts}>
@@ -65,30 +65,30 @@ export default function QuoteDocument({ data: q, ref }: { data: QuoteData; ref?:
                 </div>
               </dl>
 
-              <table className={styles.price}>
+              <table className={styles.price} aria-label="Price breakdown">
                 <tbody>
                   <tr>
-                    <td>
+                    <th scope="row">
                       {inr(q.rate)} × {q.pax} traveller{q.pax > 1 ? 's' : ''}
-                    </td>
+                    </th>
                     <td>{inr(t.subtotal)}</td>
                   </tr>
                   {q.discount > 0 && (
                     <tr>
-                      <td>Discount</td>
+                      <th scope="row">Discount</th>
                       <td>− {inr(q.discount)}</td>
                     </tr>
                   )}
                   <tr>
-                    <td>GST {q.gstPct}%</td>
+                    <th scope="row">GST {q.gstPct}%</th>
                     <td>{inr(t.gst)}</td>
                   </tr>
                   <tr className={styles.total}>
-                    <td>Total</td>
+                    <th scope="row">Total</th>
                     <td>{inr(t.total)}</td>
                   </tr>
                   <tr>
-                    <td>Pay now to hold the slot ({q.advancePct}%)</td>
+                    <th scope="row">Pay now to hold the slot ({q.advancePct}%)</th>
                     <td>{inr(t.advance)}</td>
                   </tr>
                 </tbody>

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Cropper, { type Area, type Point } from 'react-easy-crop';
 import { Check, ZoomIn, ZoomOut } from 'lucide-react';
-import { Button } from '@parao/ui';
+import { Button, Dialog, useToast } from '@parao/ui';
 import getCroppedImg, { padImage } from '../../utils/cropImage';
 import styles from './styles.module.scss';
 
@@ -24,6 +24,7 @@ export default function ImageCropper({ imageSrc, onCropComplete, onCancel, aspec
   const [zoom, setZoom] = useState(1);
   const [area, setArea] = useState<Area | null>(null);
   const [saving, setSaving] = useState(false);
+  const toast = useToast();
   const [padded, setPadded] = useState('');
 
   useEffect(() => {
@@ -46,31 +47,38 @@ export default function ImageCropper({ imageSrc, onCropComplete, onCancel, aspec
     try {
       const out = await getCroppedImg(source, area, 0, { horizontal: false, vertical: false }, format, 0.8, maxWidth);
       if (out) onCropComplete(out);
+    } catch (error) {
+      console.error('Crop failed:', error);
+      toast('Could not crop this photo. Try a different image.', 'error');
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <div className={styles.overlay} role="dialog" aria-modal="true" aria-label="Crop photo">
-      <div className={styles.dialog}>
-        <div className={styles.stage}>
-          <Cropper image={source} crop={crop} zoom={zoom} aspect={aspect} onCropChange={setCrop} onCropComplete={onArea} onZoomChange={setZoom} />
-        </div>
-        <div className={styles.zoom}>
-          <ZoomOut size={16} />
-          <input type="range" min={1} max={3} step={0.1} value={zoom} aria-label="Zoom" onChange={(e) => setZoom(Number(e.target.value))} />
-          <ZoomIn size={16} />
-        </div>
-        <div className={styles.actions}>
+    <Dialog
+      open
+      title="Crop photo"
+      onClose={onCancel}
+      actions={
+        <>
           <Button onClick={onCancel} disabled={saving}>
             Cancel
           </Button>
-          <Button variant="primary" onClick={save} disabled={saving}>
-            <Check size={16} /> {saving ? 'Saving' : 'Crop and save'}
+          <Button variant="primary" loading={saving} onClick={save}>
+            <Check size={16} /> Crop and save
           </Button>
-        </div>
+        </>
+      }
+    >
+      <div className={styles.stage}>
+        <Cropper image={source} crop={crop} zoom={zoom} aspect={aspect} onCropChange={setCrop} onCropComplete={onArea} onZoomChange={setZoom} />
       </div>
-    </div>
+      <div className={styles.zoom}>
+        <ZoomOut size={16} aria-hidden="true" />
+        <input type="range" min={1} max={3} step={0.1} value={zoom} aria-label="Zoom" onChange={(e) => setZoom(Number(e.target.value))} />
+        <ZoomIn size={16} aria-hidden="true" />
+      </div>
+    </Dialog>
   );
 }

@@ -1,81 +1,117 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { doc, getDoc, updateDoc } from 'firebase/firestore';
-import { Button, Notice, PageHeader } from '@parao/ui';
 import { computeTotals, fmtDate, inr, type QuoteRecord } from '@parao/quote';
-import { db } from '@/config/firebase';
-import QuoteDocument from '@/components/QuoteDocument';
-import { useQuotePrint } from '@/hooks/useQuotePrint';
+import { Button, EmptyState, Notice, PageHeader, Skeleton, SkipLink } from '@parao/ui';
+import { doc, getDoc, updateDoc } from 'firebase/firestore';
+import { useEffect, useRef, useState } from 'react';
+import FittedQuote from '../components/FittedQuote';
+import { db } from '../config/firebase';
+import { useQuotePrint } from '../hooks/useQuotePrint';
+import AgencyContact from './AgencyContact';
 import page from './page.module.scss';
-import builder from './QuoteBuilder.module.scss';
+
+type Loaded = { state: 'loading' } | { state: 'missing' } | { state: 'failed' } | { state: 'ready'; quote: QuoteRecord };
 
 /** What the customer sees from the link. No sign-in, and nothing of the agent's other data. */
-export default function PublicQuote({ id }: { id: string }) {
-  const [q, setQ] = useState<QuoteRecord | null | undefined>();
+export default function PublicQuote({ id, preview = false }: { id: string; preview?: boolean }) {
+  const [loaded, setLoaded] = useState<Loaded>({ state: 'loading' });
   const [busy, setBusy] = useState(false);
+  const [acceptError, setAcceptError] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  const print = useQuotePrint(ref, q ?? ({ customer: {}, trip: {} } as QuoteRecord));
+  const quote = loaded.state === 'ready' ? loaded.quote : undefined;
+  const print = useQuotePrint(ref, quote);
 
   useEffect(() => {
     const r = doc(db, 'publicQuotes', id);
+    let live = true;
     getDoc(r)
       .then(async (snap) => {
-        if (!snap.exists()) return setQ(null);
+        if (!live) return;
+        if (!snap.exists()) return setLoaded({ state: 'missing' });
         const data = { ...(snap.data() as QuoteRecord), id };
-        if (!data.viewedAt) {
+        // A preview is the agent looking at their own link: it must not count as the customer opening it
+        if (!data.viewedAt && !preview) {
           const viewedAt = new Date().toISOString();
           await updateDoc(r, { viewedAt }).catch(() => undefined); // the agent sees "opened"; a failure must not block the customer
           data.viewedAt = viewedAt;
         }
-        setQ(data);
+        if (live) setLoaded({ state: 'ready', quote: data });
       })
-      .catch(() => setQ(null));
-  }, [id]);
+      .catch(() => live && setLoaded({ state: 'failed' }));
+    return () => {
+      live = false;
+    };
+  }, [id, preview]);
 
-  const accept = async () => {
-    if (!q) return;
+  useEffect(() => {
+    if (quote) document.title = `${quote.trip.title}: quote from ${quote.agency.name}`;
+  }, [quote]);
+
+  const accept = async (target: QuoteRecord) => {
     setBusy(true);
+    setAcceptError(false);
     try {
       const acceptedAt = new Date().toISOString();
-      await updateDoc(doc(db, 'publicQuotes', q.id), { status: 'accepted', acceptedAt });
-      setQ({ ...q, status: 'accepted', acceptedAt });
+      await updateDoc(doc(db, 'publicQuotes', target.id), { status: 'accepted', acceptedAt });
+      setLoaded({ state: 'ready', quote: { ...target, status: 'accepted', acceptedAt } });
     } catch {
-      alert('Could not record your acceptance. Please message the agency directly.');
+      setAcceptError(true);
     } finally {
       setBusy(false);
     }
   };
 
-  if (q === undefined) return <main className={page.main}>Loading</main>;
-  if (q === null) return <main className={page.main}>This quote link is not valid.</main>;
+  if (loaded.state === 'loading') {
+    return (
+      <main id="main" className={page.wide}>
+        <Skeleton width={320} height={32} />
+      </main>
+    );
+  }
+  if (!quote) {
+    const failed = loaded.state === 'failed';
+    return (
+      <main id="main" className={page.main}>
+        <EmptyState title={failed ? 'Could not open this quote' : 'This quote link is not valid'}>
+          {failed ? 'Check your connection and reload the page.' : 'Ask the agency to send the link again.'}
+        </EmptyState>
+      </main>
+    );
+  }
 
-  const expired = new Date(q.validTill) < new Date();
-  const total = computeTotals(q);
+  const expired = new Date(quote.validTill) < new Date();
+  const total = computeTotals(quote);
 
   return (
-    <div className={page.wide}>
-      <PageHeader title={q.trip.title}>
+    <main id="main" className={page.wide}>
+      <SkipLink />
+      <PageHeader
+        title={quote.trip.title}
+        description={`${quote.agency.name}  ·  ${inr(total.total)} for ${quote.pax}  ·  valid till ${fmtDate(quote.validTill)}`}
+      >
         <Button onClick={print}>Download PDF</Button>
-        {q.acceptedAt ? (
-          <span aria-live="polite">Accepted on {fmtDate(q.acceptedAt)}</span>
+        {quote.acceptedAt ? (
+          <span aria-live="polite">Accepted on {fmtDate(quote.acceptedAt)}</span>
         ) : (
-          <Button variant="primary" disabled={busy || expired} onClick={accept}>
+          <Button variant="primary" loading={busy} disabled={expired || preview} onClick={() => accept(quote)}>
             {expired ? 'Quote expired' : 'Accept this quote'}
           </Button>
         )}
       </PageHeader>
-      <p className={page.muted}>
-        {q.agency.name} · {inr(total.total)} for {q.pax} · valid till {fmtDate(q.validTill)}
-      </p>
-      {q.acceptedAt && (
+      {preview && <Notice>Preview: this is what your customer sees. Opening it here is not counted as a view, and accepting is switched off.</Notice>}
+      {expired && !quote.acceptedAt && (
         <Notice>
-          Thank you. {q.agency.name} will contact you about the advance of {inr(total.advance)}.
+          This quote expired on {fmtDate(quote.validTill)}. Please ask {quote.agency.name} for a new one.
         </Notice>
       )}
-      <div className={builder.stage}>
-        <QuoteDocument ref={ref} data={q} />
-      </div>
-    </div>
+      {acceptError && <Notice>We could not record your acceptance. Please message the agency directly.</Notice>}
+      {quote.acceptedAt && (
+        <Notice>
+          Thank you. {quote.agency.name} will contact you about the advance of {inr(total.advance)}.
+        </Notice>
+      )}
+      <AgencyContact agency={quote.agency} tripTitle={quote.trip.title} />
+      <FittedQuote data={quote} printRef={ref} />
+    </main>
   );
 }

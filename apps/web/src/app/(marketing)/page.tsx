@@ -10,7 +10,7 @@ const jsonLd = graph(websiteJsonLd(), softwareJsonLd(), faqJsonLd(SITE_FAQ));
 
 export default function Landing() {
   return (
-    <main>
+    <main id="main">
       <JsonLd data={jsonLd} />
 
       <section className={styles.hero}>

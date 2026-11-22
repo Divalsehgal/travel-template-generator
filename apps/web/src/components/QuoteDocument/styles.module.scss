@@ -104,7 +104,8 @@ $line: rgb(28 28 26 / 14%);
   break-inside: avoid;
 }
 
-.title {
+// Compound with .sheet: the sheet styles every h2, and the title is one now that the page owns the h1
+.sheet .title {
   margin: 0;
   font-size: 22pt;
   font-weight: 600;
@@ -144,9 +145,15 @@ $line: rgb(28 28 26 / 14%);
   border-collapse: collapse;
   break-inside: avoid;
 
+  th,
   td {
     padding: 6px 0;
     border-bottom: 1px solid $line;
+  }
+
+  th {
+    font-weight: 400;
+    text-align: left;
   }
 
   td:last-child {
@@ -154,6 +161,7 @@ $line: rgb(28 28 26 / 14%);
   }
 }
 
+.total th,
 .total td {
   padding: 10px 0;
   font-size: 17pt;

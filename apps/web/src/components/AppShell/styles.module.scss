@@ -43,3 +43,23 @@
     }
   }
 }
+
+.main:focus {
+  outline: none;
+}
+
+@media (width <= 640px) {
+  .nav {
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-4);
+    justify-content: space-between;
+    height: auto;
+    padding: var(--s-3) var(--s-4);
+  }
+
+  .links {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+  }
+}
