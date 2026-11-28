@@ -10,6 +10,9 @@ export const SITE_URL = (() => {
   return raw.endsWith('/') ? raw : raw + '/';
 })();
 
+/** The picture shown when a link is shared. Served from a fixed, absolute address by app/og.png/route.tsx. */
+export const OG_IMAGE = { url: absoluteUrl('/og.png'), width: 1200, height: 630, alt: 'Parao: trip quotes, ready to send' };
+
 /** Private or per-customer pages. They stay out of the sitemap and get a noindex tag. */
 export const NOINDEX_ROUTES = ['/login', '/dashboard', '/packages', '/quotes', '/settings', '/q', '/styleguide'];
 

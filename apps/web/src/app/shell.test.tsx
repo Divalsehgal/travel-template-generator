@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
+import { OG_IMAGE, SITE_URL } from '@/seo';
 import { axe } from '@/test/axe';
 import ErrorPage from './error';
 import RootLayout, { metadata as rootMetadata, viewport } from './layout';
@@ -9,7 +10,7 @@ import LoginLayout from './login/layout';
 import LoginPage, { metadata as loginMetadata } from './login/page';
 import MarketingLayout from './(marketing)/layout';
 import NotFound from './not-found';
-import Image, { alt, contentType, size } from './opengraph-image';
+import { GET as ogImage } from './og.png/route';
 import QuotePage, { metadata as quoteMetadata } from './q/[id]/page';
 import Styleguide from './styleguide/page';
 import WorkspaceLayout, { metadata as workspaceMetadata } from './(workspace)/layout';
@@ -129,13 +130,11 @@ describe('status pages', () => {
 });
 
 describe('share image', () => {
-  it('is a 1200 by 630 PNG with the product name and promise', () => {
-    expect(size).toEqual({ width: 1200, height: 630 });
-    expect(contentType).toBe('image/png');
-    expect(alt).toContain('Parao');
-    const res = Image() as unknown as { element: unknown; options: unknown };
-    expect(res.options).toEqual(size);
+  it('is a 1200 by 630 image with the product name and promise, at a fixed address', () => {
+    const res = ogImage() as unknown as { element: unknown; options: unknown };
+    expect(res.options).toEqual({ width: 1200, height: 630 });
     expect(JSON.stringify(res.element)).toContain('Trip quotes, ready to send.');
+    expect(OG_IMAGE.url).toBe(`${SITE_URL}og.png`);
   });
 });
 

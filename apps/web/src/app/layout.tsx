@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Bricolage_Grotesque, Instrument_Sans } from 'next/font/google';
 import '@parao/ui/styles.css';
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/seo';
+import { OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/seo';
 
 // Self-hosted by next/font: no layout shift, no request to Google at runtime.
 const display = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-bricolage', display: 'swap' });
@@ -17,8 +17,9 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     title: 'Parao: trip quotes, ready to send',
     description: 'Itinerary, price, GST, advance and a link to accept. In about a minute.',
+    images: [OG_IMAGE],
   },
-  twitter: { card: 'summary_large_image' },
+  twitter: { card: 'summary_large_image', images: [OG_IMAGE.url] },
 };
 
 export const viewport: Viewport = { themeColor: '#171b1e' };

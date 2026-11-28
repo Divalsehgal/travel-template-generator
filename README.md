@@ -7,10 +7,10 @@ Next.js 16 (App Router), Firebase Auth and Firestore, Cloudinary for photos. See
 ## Run
 
 ```bash
-yarn install
-yarn dev        # http://localhost:3000
-yarn build
-yarn lint
+npm install
+npm run dev      # http://localhost:3000
+npm run build
+npm run check    # every gate: types, lint, tests, contrast, styles
 ```
 
 ## Environment
@@ -30,7 +30,7 @@ Optional: `NEXT_PUBLIC_SITE_URL` (used for the sitemap, robots and social tags).
 
 ## Deploy
 
-Needs a host that runs Next (Vercel is the simplest). Firebase Hosting as configured serves static files only, so it cannot run this.
+Needs a host that runs Next (Vercel is the simplest). `firebase.json` only deploys the Firestore rules; it has no hosting block, because Firebase Hosting serves static files and cannot run this app.
 Firestore rules live in `firestore.rules`: `firebase deploy --only firestore:rules`.
 
 ## Quality gates

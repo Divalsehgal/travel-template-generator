@@ -51,7 +51,7 @@ export function LiveQuote() {
           </button>
         </div>
       </div>
-      <div className={styles.paper} aria-label="Example quote">
+      <div className={styles.paper} role="group" aria-label="Example quote">
         <div className={styles.scale}>
           <QuoteDocument data={data} />
         </div>

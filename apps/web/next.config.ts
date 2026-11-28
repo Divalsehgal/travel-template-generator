@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { loadEnvConfig } from '@next/env';
 import type { NextConfig } from 'next';
+import { securityHeaders } from './src/lib/security';
 
 // Next looks for .env in the app folder; in this monorepo it lives at the repo root.
 const repoRoot = path.resolve(process.cwd(), '../..');
@@ -36,6 +37,7 @@ const config: NextConfig = {
   transpilePackages: ['@parao/ui', '@parao/quote'],
   turbopack: { root: repoRoot },
   sassOptions: { quietDeps: true },
+  headers: () => Promise.resolve([{ source: '/:path*', headers: securityHeaders }]),
 };
 
 export default config;

@@ -1,10 +1,10 @@
 import { ImageResponse } from 'next/og';
+import { OG_IMAGE } from '@/seo';
 
-export const alt = 'Parao: trip quotes, ready to send';
-export const size = { width: 1200, height: 630 };
-export const contentType = 'image/png';
+// A fixed address with a file extension: social sites follow it directly, and it does not get a trailing-slash redirect
+export const dynamic = 'force-static';
 
-export default function Image() {
+export function GET() {
   return new ImageResponse(
     <div
       style={{
@@ -32,6 +32,6 @@ export default function Image() {
         <div style={{ fontSize: 32, color: '#b4babf' }}>Itinerary, price with GST, and a link to accept.</div>
       </div>
     </div>,
-    size,
+    { width: OG_IMAGE.width, height: OG_IMAGE.height },
   );
 }

@@ -10,7 +10,8 @@ describe('toMetadata', () => {
     expect(meta.title).toEqual({ absolute: 'Pricing | Parao' });
     expect(meta.alternates?.canonical).toBe(`${SITE_URL}pricing/`);
     expect(meta.openGraph).toMatchObject({ url: `${SITE_URL}pricing/`, siteName: 'Parao', title: 'Pricing | Parao' });
-    expect(meta.twitter).toMatchObject({ card: 'summary_large_image' });
+    expect(meta.twitter).toMatchObject({ card: 'summary_large_image', images: [`${SITE_URL}og.png`] });
+    expect(meta.openGraph).toMatchObject({ images: [{ url: `${SITE_URL}og.png`, width: 1200, height: 630 }] });
     expect(meta.robots).toEqual({ index: true, follow: true });
   });
 
