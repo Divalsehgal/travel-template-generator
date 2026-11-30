@@ -1,7 +1,10 @@
-import { Button, Perforation } from '@parao/ui';
+import Link from 'next/link';
+import { Button } from '@parao/ui';
 import { LiveQuote } from '@/components/marketing/LiveQuote';
 import { Faq } from '@/components/marketing/Faq';
+import { Ridges } from '@/components/marketing/Ridges';
 import { JsonLd, SITE_DESCRIPTION, SITE_FAQ, faqJsonLd, graph, pageMeta, softwareJsonLd, toMetadata, websiteJsonLd } from '@/seo';
+import closing from './closing.module.scss';
 import styles from './landing.module.scss';
 
 export const metadata = toMetadata(pageMeta({ path: '/', title: 'Parao: travel quotation maker for tour operators', description: SITE_DESCRIPTION }));
@@ -13,30 +16,29 @@ export default function Landing() {
     <main id="main">
       <JsonLd data={jsonLd} />
 
-      <section className={styles.hero}>
-        <div className={styles.copy}>
-          <h1>Quote the trip before they ask someone else.</h1>
-          <p>
-            Pick a package, enter the enquiry, and send a proper quote: day-by-day itinerary, price with GST, the advance to hold the slot, terms, and a link
-            your customer can accept. About a minute.
-          </p>
-          <div className={styles.actions}>
-            <Button variant="accent" size="lg" href="/login">
-              Make your first quote
-            </Button>
-            <Button variant="ghost" size="lg" href="/pricing">
-              See pricing
-            </Button>
+      <div className={styles.stage}>
+        <Ridges />
+        <section className={styles.hero}>
+          <div className={styles.copy}>
+            <h1>Quote the trip before they ask someone else.</h1>
+            <p>
+              Pick a package, enter the enquiry, and send a proper quote: day-by-day itinerary, price with GST, the advance to hold the slot, terms, and a link
+              your customer can accept. About a minute.
+            </p>
+            <div className={styles.actions}>
+              <Button variant="accent" size="lg" href="/login">
+                Make your first quote
+              </Button>
+              <Link href="/pricing" className={styles.quiet}>
+                See pricing
+              </Link>
+            </div>
+            <small>Free for 5 quotes a month. No card needed.</small>
           </div>
-          <small>Free for 5 quotes a month. No card needed.</small>
-        </div>
-        <div className={styles.demo}>
-          <LiveQuote />
-        </div>
-      </section>
-
-      <div className={styles.band}>
-        <Perforation />
+          <div className={styles.demo}>
+            <LiveQuote />
+          </div>
+        </section>
       </div>
 
       <section className={styles.section}>
@@ -95,7 +97,8 @@ export default function Landing() {
         <Faq items={SITE_FAQ} />
       </section>
 
-      <section className={styles.cta}>
+      <section className={closing.band}>
+        <Ridges />
         <h2>Send your first quote today.</h2>
         <Button variant="accent" size="lg" href="/login">
           Start free

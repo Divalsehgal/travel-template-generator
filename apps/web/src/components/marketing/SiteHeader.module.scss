@@ -1,5 +1,6 @@
 .header {
   display: flex;
+  gap: var(--s-4);
   align-items: center;
   justify-content: space-between;
   max-width: var(--page-max);
@@ -11,6 +12,11 @@
   display: flex;
   gap: var(--s-5);
   align-items: center;
+  white-space: nowrap;
+
+  @media (width <= 480px) {
+    gap: var(--s-3);
+  }
 
   a:not([class]) {
     font-size: var(--text-sm);

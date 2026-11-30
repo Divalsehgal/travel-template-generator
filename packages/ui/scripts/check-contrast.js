@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const css = readFileSync(join(import.meta.dirname, '..', 'src', 'tokens.css'), 'utf8');
+const css = readFileSync(join(import.meta.dirname, '..', 'src', 'styles', 'tokens.css'), 'utf8');
 const token = (name) => {
   const match = new RegExp(String.raw`--${name}:\s*#([\da-f]{3,6})\b`, 'i').exec(css);
   if (!match) throw new Error(`Token --${name} not found in tokens.css`);
@@ -30,6 +30,8 @@ const PAIRS = [
   ['ink-500', 'canvas', 'muted text on the page background'],
   ['paper', 'ink-900', 'primary button and dark panels'],
   ['ink-300', 'ink-900', 'muted text on dark panels'],
+  ['on-dusk', 'dusk-700', 'text on the dusk scene, where the sky is lightest'],
+  ['on-dusk-soft', 'dusk-700', 'softer text on the dusk scene'],
   ['ink-950', 'saffron-500', 'accent button (saffron is a fill, never text)'],
   ['ink-900', 'saffron-100', 'sent status pill'],
   ['ok-600', 'ok-100', 'accepted status pill'],

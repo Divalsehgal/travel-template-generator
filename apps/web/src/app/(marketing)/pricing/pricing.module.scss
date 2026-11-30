@@ -63,16 +63,16 @@
 }
 
 .pro {
-  color: var(--paper);
-  background: var(--ink-900);
-  border-color: var(--ink-900);
+  color: var(--on-dusk);
+  background: linear-gradient(180deg, var(--dusk-900), var(--dusk-700));
+  border-color: var(--dusk-900);
 
   ul {
-    color: var(--ink-300);
+    color: var(--on-dusk-soft);
   }
 
   .price span {
-    color: var(--ink-300);
+    color: var(--on-dusk-soft);
   }
 
   form {
