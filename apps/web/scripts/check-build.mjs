@@ -6,8 +6,8 @@ import { join } from 'node:path';
 // CI runs this check; Vercel's own build skips it.
 if (process.env.VERCEL) process.exit(0);
 
-const PAGES = { '/': 'index.html', '/pricing/': 'pricing.html' };
-const MIN_PAGES = 2;
+const PAGES = { '/': 'index.html', '/pricing/': 'pricing.html', '/privacy/': 'privacy.html', '/terms/': 'terms.html' };
+const MIN_PAGES = 4;
 const root = join(import.meta.dirname, '..', '.next', 'server', 'app');
 
 const failures = [];

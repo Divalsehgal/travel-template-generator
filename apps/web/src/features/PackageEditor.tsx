@@ -4,6 +4,7 @@ import { hasErrors, lines, validatePackage, type Project, type ProjectCreate } f
 import { Button, Card, EmptyState, Field, FieldGroup, Input, PageHeader, Row, SkeletonList, Stack, Textarea, useToast } from '@parao/ui';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { track } from '@/lib/analytics';
 import ImageUpload from '../components/ImageUpload';
 import { useProjects } from '../hooks/useFirestoreProjects';
 import { useProjectLoader } from '../hooks/useProjectLoader';
@@ -92,6 +93,7 @@ function EditorForm({ id, initial }: { id?: string; initial: ProjectCreate }) {
       const savedId = id ?? (await addProject(data)).id;
       if (id) await updateProject(id, data);
       setDirty(false);
+      if (!id) track('package_created');
       toast('Package saved', 'success');
       router.push(thenQuote ? `/packages/${savedId}/quote` : '/packages');
     } catch {

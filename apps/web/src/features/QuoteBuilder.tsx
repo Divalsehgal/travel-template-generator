@@ -5,6 +5,7 @@ import { Button, EmptyState, Notice, PageHeader, Skeleton, SkeletonList, useToas
 import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { shareUrl } from '@/lib/share';
+import { track } from '@/lib/analytics';
 import FittedQuote from '../components/FittedQuote';
 import { useAgency } from '../hooks/useAgency';
 import { useProjects } from '../hooks/useFirestoreProjects';
@@ -58,6 +59,7 @@ function Builder({ project, agency, hasAgency }: { project: Project; agency: Age
   const download = () =>
     run('pdf', async () => {
       await persist('draft');
+      track('quote_downloaded');
       print();
     });
 
@@ -66,6 +68,7 @@ function Builder({ project, agency, hasAgency }: { project: Project; agency: Age
       const w = window.open('', '_blank'); // opened first so the browser doesn't treat it as a popup
       const id = await persist('sent');
       if (w) w.location.href = whatsappLink(data, shareUrl(id));
+      track('quote_sent');
       toast('Quote saved and ready to send', 'success');
     });
 

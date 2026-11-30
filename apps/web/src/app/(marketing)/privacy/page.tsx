@@ -29,14 +29,14 @@ const sections = [
     heading: 'Services we rely on',
     body: [
       'Google Firebase stores accounts and data. Cloudinary stores the photos you upload. Payments, when they open, are handled by Razorpay, and we do not store card details.',
-      'Product analytics, if you allow them, count steps such as signing up and sending a first quote. They do not record what you type into a quote.',
+      'Plausible counts steps such as creating a package or sending a quote. It uses no cookies and records no names, numbers or amounts.',
     ],
   },
   {
     heading: 'Your choices',
     body: [
       'You can edit or delete any package or quote at any time. To delete your account and everything in it, email us from the address on your account.',
-      'You can say no to analytics in the banner, and the app works the same.',
+      'You can block analytics with any content blocker, and the app works the same.',
     ],
   },
   {

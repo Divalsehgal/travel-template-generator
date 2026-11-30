@@ -2,6 +2,7 @@
 const GOOGLE_AUTH = 'https://apis.google.com https://accounts.google.com';
 const FIREBASE = 'https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com';
 const CLOUDINARY = 'https://api.cloudinary.com';
+const PLAUSIBLE = 'https://plausible.io';
 
 /**
  * The content security policy. It is sent as report-only first: the browser logs anything it would block without
@@ -10,12 +11,12 @@ const CLOUDINARY = 'https://api.cloudinary.com';
 export const CSP = [
   "default-src 'self'",
   // Next injects small inline scripts and styles, so a nonce-free policy has to allow them
-  `script-src 'self' 'unsafe-inline' ${GOOGLE_AUTH}`,
+  `script-src 'self' 'unsafe-inline' ${GOOGLE_AUTH} ${PLAUSIBLE}`,
   "style-src 'self' 'unsafe-inline'",
   // Photos come from Cloudinary and, in the demo data, a photo service; data: and blob: cover the crop preview
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  `connect-src 'self' ${FIREBASE} ${CLOUDINARY}`,
+  `connect-src 'self' ${FIREBASE} ${CLOUDINARY} ${PLAUSIBLE}`,
   `frame-src https://*.firebaseapp.com ${GOOGLE_AUTH}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",

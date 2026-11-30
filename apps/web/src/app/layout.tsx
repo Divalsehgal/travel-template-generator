@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Bricolage_Grotesque, Instrument_Sans } from 'next/font/google';
 import '@parao/ui/styles.css';
+import { Analytics } from '@/components/Analytics';
 import { OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/seo';
 
 // Self-hosted by next/font: no layout shift, no request to Google at runtime.
@@ -27,7 +28,10 @@ export const viewport: Viewport = { themeColor: '#171b1e' };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${text.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Analytics domain={process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN} />
+      </body>
     </html>
   );
 }

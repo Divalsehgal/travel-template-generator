@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { addDoc, collection } from 'firebase/firestore';
 import { Button, Input } from '@parao/ui';
 import { db } from '@/config/firebase';
+import { track } from '@/lib/analytics';
 import styles from './WaitlistForm.module.scss';
 
 /** Pre-sell: counts how many agents want Pro before any billing code is written. */
@@ -16,6 +17,7 @@ export function WaitlistForm() {
     setState('busy');
     try {
       await addDoc(collection(db, 'waitlist'), { email: email.trim().toLowerCase(), plan: 'pro', createdAt: new Date().toISOString() });
+      track('waitlist_joined');
       setState('done');
     } catch {
       setState('error');
