@@ -15,6 +15,8 @@ export const SECTIONS: Record<string, Entry[]> = {
   pages: [
     { path: '/', title: 'Home', source: 'apps/web/src/app/(marketing)/page.tsx' },
     { path: '/pricing/', title: 'Pricing', source: 'apps/web/src/app/(marketing)/pricing/page.tsx' },
+    { path: '/privacy/', title: 'Privacy policy', source: 'apps/web/src/app/(marketing)/privacy/page.tsx' },
+    { path: '/terms/', title: 'Terms of use', source: 'apps/web/src/app/(marketing)/terms/page.tsx' },
   ],
 };
 

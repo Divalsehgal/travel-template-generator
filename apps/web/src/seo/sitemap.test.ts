@@ -32,7 +32,7 @@ describe('section sitemap', () => {
 
 describe('prerenderPaths', () => {
   it('returns every path across the sections', () => {
-    expect(prerenderPaths()).toEqual(['/', '/pricing/']);
+    expect(prerenderPaths()).toEqual(['/', '/pricing/', '/privacy/', '/terms/']);
   });
 });
 
