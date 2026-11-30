@@ -7,6 +7,7 @@ import QuoteBuilderPage, { metadata as builder } from './(workspace)/packages/[i
 import NewPackagePage, { metadata as newPackage } from './(workspace)/packages/new/page';
 import QuotesPage, { metadata as quotes } from './(workspace)/quotes/page';
 import QuotePage, { metadata as quote } from './(workspace)/quotes/[id]/page';
+import BillingPage, { metadata as billing } from './(workspace)/billing/page';
 import SettingsPage, { metadata as settings } from './(workspace)/settings/page';
 
 vi.mock('@/features/Dashboard', () => ({ default: () => <p>dashboard screen</p> }));
@@ -15,6 +16,7 @@ vi.mock('@/features/PackageEditor', () => ({ default: ({ id }: { id?: string }) 
 vi.mock('@/features/QuoteBuilder', () => ({ default: ({ id }: { id: string }) => <p>quote builder {id}</p> }));
 vi.mock('@/features/QuotesList', () => ({ default: () => <p>quotes list screen</p> }));
 vi.mock('@/features/QuoteView', () => ({ default: ({ id }: { id: string }) => <p>quote view {id}</p> }));
+vi.mock('@/features/Billing', () => ({ default: () => <p>billing screen</p> }));
 vi.mock('@/features/AgencySettings', () => ({ default: () => <p>agency settings screen</p> }));
 
 const params = (id: string) => ({ params: Promise.resolve({ id }) });
@@ -25,6 +27,7 @@ describe('signed-in pages', () => {
     ['packages', packages.title, 'Packages', () => <PackagesPage />, 'package list screen'],
     ['new package', newPackage.title, 'New package', () => <NewPackagePage />, 'package editor new'],
     ['quotes', quotes.title, 'Sent quotes', () => <QuotesPage />, 'quotes list screen'],
+    ['billing', billing.title, 'Plan', () => <BillingPage />, 'billing screen'],
     ['settings', settings.title, 'Agency', () => <SettingsPage />, 'agency settings screen'],
   ])('%s has its title and shows its screen', (_name, title, expected, element, text) => {
     expect(title).toBe(expected);

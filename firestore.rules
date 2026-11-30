@@ -9,6 +9,13 @@ service cloud.firestore {
       }
     }
 
+    // Plan status. The owner can read it; only the server (which bypasses these rules) can write it,
+    // so nobody can grant themselves Pro from the browser.
+    match /subscriptions/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
     // Pro waitlist: anyone can add an email, nobody can read the list from the browser.
     match /waitlist/{id} {
       allow create: if request.resource.data.keys().hasOnly(['email', 'plan', 'createdAt'])

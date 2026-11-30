@@ -1,4 +1,4 @@
-export type AnalyticsEvent = 'package_created' | 'quote_downloaded' | 'quote_sent' | 'waitlist_joined';
+export type AnalyticsEvent = 'package_created' | 'quote_downloaded' | 'quote_sent';
 
 declare global {
   interface Window {

@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, Logo, SkipLink } from '@parao/ui';
-import { FileText, LayoutDashboard, PackageOpen, Settings } from 'lucide-react';
+import { CreditCard, FileText, LayoutDashboard, PackageOpen, Settings } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
@@ -13,6 +13,7 @@ const LINKS = [
   { href: '/packages', label: 'Packages', Icon: PackageOpen },
   { href: '/quotes', label: 'Sent quotes', Icon: FileText },
   { href: '/settings', label: 'Agency', Icon: Settings },
+  { href: '/billing', label: 'Plan', Icon: CreditCard },
 ];
 
 /** The signed-in frame: sends visitors without a session to /login, otherwise a left sidebar and the page. */

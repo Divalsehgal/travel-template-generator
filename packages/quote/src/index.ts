@@ -7,3 +7,4 @@ export * from './demo';
 export * from './validate';
 export * from './summary';
 export * from './dashboard';
+export * from './plan';

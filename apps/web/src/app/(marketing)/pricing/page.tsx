@@ -1,12 +1,12 @@
+import { PRO_PRICE, FREE_QUOTES_PER_MONTH, inr } from '@parao/quote';
 import { Button, Card } from '@parao/ui';
-import { WaitlistForm } from '@/components/marketing/WaitlistForm';
 import { JsonLd, breadcrumbJsonLd, graph, pageMeta, toMetadata, webPageJsonLd } from '@/seo';
 import styles from './pricing.module.scss';
 
 const meta = pageMeta({
   path: '/pricing/',
   title: 'Pricing',
-  description: 'Parao is free during early access. A Pro plan with no Parao footer, unlimited quotes and costing is planned: join the waitlist.',
+  description: `Free for ${FREE_QUOTES_PER_MONTH} quotes a month. Pro is ${inr(PRO_PRICE)} a month for unlimited quotes, with a 7-day refund.`,
 });
 export const metadata = toMetadata(meta);
 
@@ -22,19 +22,19 @@ export default function Pricing() {
   return (
     <main id="main" className={styles.page}>
       <JsonLd data={jsonLd} />
-      <h1>Free while we build it with you.</h1>
-      <p className={styles.sub}>Parao does one job. Everything in it today is free during early access.</p>
+      <h1>Free to start. ₹799 when you outgrow it.</h1>
+      <p className={styles.sub}>Parao does one job. Make five quotes a month for nothing, and go Pro when you need more.</p>
 
       <div className={styles.plans}>
         <Card className={styles.plan}>
-          <h2>Early access</h2>
+          <h2>Free</h2>
           <p className={styles.price}>₹0</p>
           <ul>
+            <li>{FREE_QUOTES_PER_MONTH} quotes a month</li>
             <li>Packages with days, inclusions and price</li>
             <li>Quotes with GST, advance and terms</li>
             <li>PDF that breaks across pages cleanly</li>
             <li>Customer link with accept</li>
-            <li>Sent quotes with status</li>
           </ul>
           <Button variant="primary" size="lg" href="/login">
             Start free
@@ -42,23 +42,22 @@ export default function Pricing() {
         </Card>
 
         <Card className={`${styles.plan} ${styles.pro}`}>
-          <h2>Pro, coming soon</h2>
+          <h2>Pro</h2>
           <p className={styles.price}>
-            ₹799 <span>a month, planned</span>
+            {inr(PRO_PRICE)} <span>a month, GST extra</span>
           </p>
           <ul>
-            <li>No Parao footer on your quotes</li>
             <li>Unlimited quotes</li>
-            <li>Costing: your cost, markup and margin per trip</li>
-            <li>Prices that change with group size</li>
-            <li>Team members on one account</li>
+            <li>Everything in Free</li>
+            <li>Cancel any time and keep Pro until the month ends</li>
+            <li>Full refund within 7 days of your first payment</li>
           </ul>
-          <WaitlistForm />
+          <Button variant="accent" size="lg" href="/login">
+            Start free, upgrade in the app
+          </Button>
         </Card>
       </div>
-      <p className={styles.note}>
-        Price and features are our plan and may change before Pro opens. Joining the waitlist costs nothing and commits you to nothing.
-      </p>
+      <p className={styles.note}>Pay by UPI, card or netbanking through Razorpay. Parao never sees your card details.</p>
     </main>
   );
 }

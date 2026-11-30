@@ -25,7 +25,7 @@ const sections = [
   {
     heading: 'Plans and payments',
     body: [
-      'Early access is free. Paid plans are billed monthly in rupees, with GST added where it applies. You can cancel at any time and keep access until the end of the period you paid for.',
+      'The Free plan includes 5 quotes a month. Pro is billed monthly in rupees, with GST added where it applies. You can cancel at any time and keep access until the end of the period you paid for.',
       'If a payment fails we will tell you and give you a few days before limiting your account. Your data is not deleted because of a late payment.',
     ],
   },

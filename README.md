@@ -50,3 +50,15 @@ CI analysis is configured in `sonar-project.properties`.
 3. Add a `SONAR_TOKEN` secret to the GitHub repo.
 4. In SonarCloud, set the quality gate to fail on: coverage on new code below 90%, duplicated lines on new code above 3%, any rating below A, and unreviewed security hotspots.
    The CI step runs with `qualitygate.wait=true`, so a failing gate fails the build.
+
+## Billing
+
+Free is 5 quotes a month; Pro is ₹799 a month through Razorpay Subscriptions.
+
+1. In Razorpay (test mode first), create a monthly plan for ₹799 and copy its id into `RAZORPAY_PLAN_ID`; set `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`.
+2. Add a webhook to `https://<your-domain>/api/billing/webhook/` (keep the trailing slash) with the `subscription.*` events, and put its secret in `RAZORPAY_WEBHOOK_SECRET`.
+3. Put a Firebase service account (Project settings, Service accounts) in `FIREBASE_SERVICE_ACCOUNT`.
+4. Deploy `firestore.rules`: it adds `subscriptions/{uid}`, readable by its owner and writable only by the server.
+
+Billing needs a Node host (Vercel or similar); the `/api/billing/*` routes do not work on static hosting.
+The free limit is enforced in the browser; the plan itself is only ever written by the webhook.

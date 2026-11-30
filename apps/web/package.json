@@ -16,6 +16,7 @@
     "@parao/quote": "*",
     "@parao/ui": "*",
     "firebase": "^12.9.0",
+    "firebase-admin": "^14.5.1",
     "lucide-react": "^1.77.0",
     "next": "16",
     "react": "^19.2.0",

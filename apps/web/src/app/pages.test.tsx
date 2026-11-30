@@ -37,12 +37,13 @@ describe('pricing page (server render)', () => {
   const html = renderToString(<Pricing />);
 
   it('has its h1 in the static HTML', () => {
-    expect(html).toMatch(/<h1[^>]*>Free while we build it with you\.<\/h1>/);
+    expect(html).toMatch(/<h1[^>]*>Free to start\. ₹799 when you outgrow it\.<\/h1>/);
   });
 
-  it('is honest that Pro is planned, not available', () => {
-    expect(html).toContain('Pro, coming soon');
-    expect(html).toContain('Join the Pro waitlist');
+  it('shows the free limit and the Pro price, and no longer calls Pro planned', () => {
+    expect(html).toContain('5 quotes a month');
+    expect(html).toContain('₹799');
+    expect(html).not.toContain('coming soon');
   });
 
   it('has a breadcrumb trail and its own canonical url', () => {

@@ -1,15 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { Faq } from './Faq';
 import { LiveQuote } from './LiveQuote';
 import { SiteFooter } from './SiteFooter';
 import { SiteHeader } from './SiteHeader';
-import { WaitlistForm } from './WaitlistForm';
-
-const addDoc = vi.fn();
-vi.mock('firebase/firestore', () => ({ addDoc: (...a: unknown[]) => addDoc(...a), collection: (_db: unknown, name: string) => ({ name }) }));
-vi.mock('@/config/firebase', () => ({ db: {} }));
 
 describe('SiteHeader and SiteFooter', () => {
   it('links home, pricing and sign in, with one main call to action', () => {
@@ -66,29 +61,5 @@ describe('LiveQuote', () => {
     expect(screen.getByText('1 travellers')).toBeInTheDocument();
     for (let i = 0; i < 25; i++) fireEvent.click(more);
     expect(screen.getByText('20 travellers')).toBeInTheDocument();
-  });
-});
-
-describe('WaitlistForm', () => {
-  beforeEach(() => {
-    addDoc.mockReset();
-  });
-
-  it('saves the email lower-cased with the plan, then confirms', async () => {
-    addDoc.mockResolvedValue({});
-    render(<WaitlistForm />);
-    await userEvent.type(screen.getByLabelText('Email'), 'Priya@Agency.COM');
-    await userEvent.click(screen.getByRole('button', { name: 'Join the Pro waitlist' }));
-    expect(addDoc).toHaveBeenCalledWith({ name: 'waitlist' }, expect.objectContaining({ email: 'priya@agency.com', plan: 'pro' }));
-    expect(await screen.findByText(/You are on the list/)).toBeInTheDocument();
-  });
-
-  it('says so, and keeps the form, when saving fails', async () => {
-    addDoc.mockRejectedValue(new Error('permission-denied'));
-    render(<WaitlistForm />);
-    await userEvent.type(screen.getByLabelText('Email'), 'a@b.co');
-    await userEvent.click(screen.getByRole('button', { name: 'Join the Pro waitlist' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('Could not add you');
-    expect(screen.getByLabelText('Email')).toBeInTheDocument();
   });
 });

@@ -6,7 +6,7 @@ import Terms, { metadata as termsMeta } from './terms/page';
 
 describe.each([
   ['Privacy policy', Privacy, privacyMeta, /Google account/],
-  ['Terms of use', Terms, termsMeta, /Early access is free/],
+  ['Terms of use', Terms, termsMeta, /Free plan includes 5 quotes/],
 ])('%s', (title, Page, meta, text) => {
   it('has one h1, real content, a canonical address and no accessibility violations', async () => {
     const { container } = render(<Page />);

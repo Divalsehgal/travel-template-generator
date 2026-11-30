@@ -14,7 +14,6 @@ const sections = [
     body: [
       'Your Google account name, email and profile photo, used to sign you in. We never see your Google password.',
       'What you create: your agency details, packages, photos, and the quotes you make, including each customer’s name, WhatsApp number and trip dates.',
-      'If you join the waitlist, the email address you enter.',
     ],
   },
   {
@@ -28,7 +27,7 @@ const sections = [
   {
     heading: 'Services we rely on',
     body: [
-      'Google Firebase stores accounts and data. Cloudinary stores the photos you upload. Payments, when they open, are handled by Razorpay, and we do not store card details.',
+      'Google Firebase stores accounts and data. Cloudinary stores the photos you upload. Payments are handled by Razorpay, and we do not store card details. We keep only your plan status and renewal date.',
       'Plausible counts steps such as creating a package or sending a quote. It uses no cookies and records no names, numbers or amounts.',
     ],
   },

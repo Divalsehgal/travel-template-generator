@@ -28,7 +28,7 @@ export default function Landing() {
               See pricing
             </Button>
           </div>
-          <small>Free during early access.</small>
+          <small>Free for 5 quotes a month. No card needed.</small>
         </div>
         <div className={styles.demo}>
           <LiveQuote />

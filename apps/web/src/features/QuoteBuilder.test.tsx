@@ -9,12 +9,14 @@ import QuoteBuilder from './QuoteBuilder';
 const loader = { project: project() as ReturnType<typeof project> | undefined, isLoading: false, error: null as Error | null };
 const agencyState = { agency: agency(), exists: true, loading: false, error: null as Error | null };
 const projects = { updateProject: vi.fn() };
-const quotes = { add: vi.fn(), update: vi.fn() };
+const quotes = { add: vi.fn(), update: vi.fn(), quotes: [] as { createdAt: string }[] };
+const plan = { sub: null as { status: string; currentEnd?: number } | null, loading: false };
 const print = vi.fn();
 vi.mock('../hooks/useProjectLoader', () => ({ useProjectLoader: () => loader }));
 vi.mock('../hooks/useAgency', () => ({ useAgency: () => agencyState }));
 vi.mock('../hooks/useFirestoreProjects', () => ({ useProjects: () => projects }));
 vi.mock('../hooks/useQuotes', () => ({ useQuotes: () => quotes }));
+vi.mock('../hooks/useSubscription', () => ({ useSubscription: () => plan }));
 vi.mock('../hooks/useQuotePrint', () => ({ useQuotePrint: () => print }));
 
 const fill = async (name = 'Aarav Mehta', phone = '98765 43210') => {
@@ -30,6 +32,8 @@ describe('QuoteBuilder', () => {
     quotes.add.mockReset().mockResolvedValue('new1');
     quotes.update.mockReset().mockResolvedValue(undefined);
     print.mockReset();
+    quotes.quotes = [];
+    Object.assign(plan, { sub: null, loading: false });
   });
 
   it('starts from the package price and the agency defaults, with no accessibility violations', async () => {

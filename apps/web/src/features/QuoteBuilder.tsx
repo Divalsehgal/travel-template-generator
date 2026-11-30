@@ -1,6 +1,6 @@
 'use client';
 
-import { computeTotals, hasPhoneNumber, whatsappLink, type Agency, type Project, type QuoteStatus } from '@parao/quote';
+import { allowance, computeTotals, hasPhoneNumber, whatsappLink, type Agency, type Project, type QuoteStatus } from '@parao/quote';
 import { Button, EmptyState, Notice, PageHeader, Skeleton, SkeletonList, useToast } from '@parao/ui';
 import Link from 'next/link';
 import { useRef, useState } from 'react';
@@ -13,13 +13,15 @@ import { useProjectLoader } from '../hooks/useProjectLoader';
 import { useQuoteDraft } from '../hooks/useQuoteDraft';
 import { useQuotePrint } from '../hooks/useQuotePrint';
 import { useQuotes } from '../hooks/useQuotes';
+import { useSubscription } from '../hooks/useSubscription';
 import page from './page.module.scss';
 import styles from './QuoteBuilder.module.scss';
 import QuoteForm from './QuoteForm';
 
 function Builder({ project, agency, hasAgency }: { project: Project; agency: Agency; hasAgency: boolean }) {
   const { updateProject } = useProjects();
-  const { add, update } = useQuotes();
+  const { add, update, quotes } = useQuotes();
+  const { sub, loading: planLoading } = useSubscription();
   const toast = useToast();
   const printRef = useRef<HTMLDivElement>(null);
   const { draft, set, data } = useQuoteDraft(project, agency);
@@ -44,8 +46,13 @@ function Builder({ project, agency, hasAgency }: { project: Project; agency: Age
     return id;
   };
 
+  // A quote already saved can be sent again; only starting a new one counts against the free limit.
+  // shortcut: enforced here in the browser only; move it to a server rule if people start working around it.
+  const atLimit = !planLoading && !quoteId && !allowance(sub, quotes, new Date()).allowed;
+
   const run = async (kind: 'pdf' | 'whatsapp', action: () => Promise<void>) => {
     if (missing) return setAttempted(true);
+    if (atLimit) return;
     setBusy(kind);
     try {
       await action();
@@ -94,6 +101,11 @@ function Builder({ project, agency, hasAgency }: { project: Project; agency: Age
         <p id="whatsapp-hint" className={styles.hint}>
           Add the customer’s WhatsApp number to send the quote.
         </p>
+      )}
+      {atLimit && (
+        <Notice>
+          You have used this month’s free quotes. <Link href="/billing">Go Pro for unlimited quotes</Link>
+        </Notice>
       )}
       {!hasAgency && (
         <Notice>

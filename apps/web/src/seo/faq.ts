@@ -26,6 +26,6 @@ export const SITE_FAQ: FaqItem[] = [
   },
   {
     q: 'What does it cost?',
-    a: 'Parao is free during early access. A paid plan for agencies that want no Parao footer on their quotes is planned. Join the waitlist on the pricing page.',
+    a: 'Free for 5 quotes a month. Pro is ₹799 a month for unlimited quotes, with a 7-day refund and no lock-in.',
   },
 ];
