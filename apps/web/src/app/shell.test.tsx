@@ -53,7 +53,7 @@ describe('root layout', () => {
   it('describes the site for search and social', () => {
     expect(rootMetadata.applicationName).toBe('Parao');
     expect(rootMetadata.title).toMatchObject({ template: '%s | Parao' });
-    expect(viewport.themeColor).toBe('#171b1e');
+    expect(viewport.themeColor).toBe('#141715');
   });
 });
 

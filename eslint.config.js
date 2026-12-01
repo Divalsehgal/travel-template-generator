@@ -9,6 +9,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import regexp from 'eslint-plugin-regexp';
 import unicorn from 'eslint-plugin-unicorn';
 import globals from 'globals';
+import tailwind from 'eslint-plugin-better-tailwindcss';
 import tseslint from 'typescript-eslint';
 
 const tsFiles = ['**/*.{ts,tsx}'];
@@ -91,6 +92,68 @@ export default tseslint.config(
       'require-await': 'off',
       '@typescript-eslint/no-empty-function': 'off',
       '@typescript-eslint/no-extraneous-class': 'off',
+    },
+  },
+
+  // Design tokens are the only source of colour, space, type and motion. Anything else is a build error.
+  {
+    files: ['apps/web/**/*.{ts,tsx}', 'packages/ui/**/*.{ts,tsx}'],
+    ignores: testFiles,
+    plugins: { 'better-tailwindcss': tailwind },
+    settings: { 'better-tailwindcss': { entryPoint: `${import.meta.dirname}/apps/web/src/app/globals.css` } },
+    rules: {
+      // Tailwind's theme is cleared in @parao/tokens, so a class that is not a token does not exist
+      'better-tailwindcss/no-unknown-classes': 'error',
+      'better-tailwindcss/no-conflicting-classes': 'error',
+      'better-tailwindcss/no-duplicate-classes': 'error',
+      'better-tailwindcss/no-deprecated-classes': 'error',
+      'better-tailwindcss/no-unnecessary-whitespace': 'error',
+      'better-tailwindcss/enforce-consistent-class-order': 'error',
+      'better-tailwindcss/enforce-canonical-classes': 'error',
+      'better-tailwindcss/enforce-shorthand-classes': 'error',
+      'better-tailwindcss/no-restricted-classes': [
+        'error',
+        {
+          restrict: [
+            { pattern: String.raw`^(?!\[).+-\[.+\]$`, message: 'No arbitrary values (w-[13px], text-[#fff]). Use a token, or add one to @parao/tokens.' },
+            { pattern: String.raw`^\[[a-z-]+:.+\]$`, message: 'No arbitrary properties ([color:red]). Use a token class.' },
+            { pattern: '^!|!$', message: 'No !important. Fix the order of the styles instead.' },
+          ],
+        },
+      ],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "JSXAttribute[name.name='style']",
+          message: 'No inline styles. Use token classes; a runtime value goes in a CSS variable with a documented eslint-disable.',
+        },
+        {
+          selector: String.raw`Literal[value=/^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i]`,
+          message: 'No colour literals. Use a semantic colour token from @parao/tokens.',
+        },
+        {
+          selector: String.raw`Literal[value=/^(?:rgb|hsl|oklch|oklab|lab|lch|color)a?\(/i]`,
+          message: 'No colour functions. Use a semantic colour token from @parao/tokens.',
+        },
+        {
+          selector: String.raw`TemplateElement[value.raw=/#[\da-f]{6}\b/i]`,
+          message: 'No colour literals in templates. Use a semantic colour token from @parao/tokens.',
+        },
+      ],
+    },
+  },
+
+  // The share image is drawn by Satori, which only understands inline styles. Its colours still come from the tokens.
+  {
+    files: ['apps/web/src/app/og.png/route.tsx'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: String.raw`Literal[value=/^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i]`,
+          message: 'No colour literals. Use the palette from @parao/tokens.',
+        },
+      ],
     },
   },
 

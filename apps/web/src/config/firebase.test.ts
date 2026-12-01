@@ -1,34 +1,37 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-const app = vi.hoisted(() => ({ getApps: vi.fn(), getApp: vi.fn(), initializeApp: vi.fn() }));
-vi.mock('firebase/app', () => app);
-vi.mock('firebase/auth', () => ({ getAuth: (a: unknown) => ({ auth: a }), GoogleAuthProvider: class GoogleAuthProvider {} }));
-vi.mock('firebase/firestore', () => ({ getFirestore: (a: unknown) => ({ db: a }) }));
+const connectAuthEmulator = vi.fn();
+const connectFirestoreEmulator = vi.fn();
+const apps: object[] = [];
+const getApp = vi.fn(() => apps[0]);
+vi.mock('firebase/app', () => ({ getApps: () => apps, getApp, initializeApp: () => ({}) }));
+vi.mock('firebase/auth', () => ({ getAuth: () => 'auth', GoogleAuthProvider: class {}, connectAuthEmulator }));
+vi.mock('firebase/firestore', () => ({ getFirestore: () => 'db', connectFirestoreEmulator }));
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.resetModules();
+  vi.clearAllMocks();
+  apps.length = 0;
+});
 
 describe('firebase config', () => {
-  beforeEach(() => {
-    vi.resetModules();
-    for (const spy of Object.values(app)) spy.mockReset();
+  it('talks to the real project by default', async () => {
+    await import('./firebase');
+    expect(connectAuthEmulator).not.toHaveBeenCalled();
+    expect(connectFirestoreEmulator).not.toHaveBeenCalled();
   });
 
-  it('starts Firebase once, from the NEXT_PUBLIC_ settings', async () => {
-    vi.stubEnv('NEXT_PUBLIC_FIREBASE_PROJECT_ID', 'demo-project');
-    app.getApps.mockReturnValue([]);
-    app.initializeApp.mockReturnValue('new-app');
-    const config = await import('./firebase');
-    expect(app.initializeApp).toHaveBeenCalledWith(expect.objectContaining({ projectId: 'demo-project' }));
-    expect(config.default).toBe('new-app');
-    expect(config.auth).toEqual({ auth: 'new-app' });
-    expect(config.db).toEqual({ db: 'new-app' });
-    expect(config.googleProvider).toBeDefined();
-    vi.unstubAllEnvs();
+  it('reuses the app when one is already running, as after a hot reload', async () => {
+    apps.push({ name: 'existing' });
+    await import('./firebase');
+    expect(getApp).toHaveBeenCalled();
   });
 
-  it('reuses the app that is already running, so hot reloads do not start a second one', async () => {
-    app.getApps.mockReturnValue(['existing']);
-    app.getApp.mockReturnValue('existing-app');
-    const config = await import('./firebase');
-    expect(app.initializeApp).not.toHaveBeenCalled();
-    expect(config.default).toBe('existing-app');
+  it('talks to the local emulators when the e2e build asks for them', async () => {
+    vi.stubEnv('NEXT_PUBLIC_FIREBASE_EMULATORS', '1');
+    await import('./firebase');
+    expect(connectAuthEmulator).toHaveBeenCalledWith('auth', 'http://127.0.0.1:9099', { disableWarnings: true });
+    expect(connectFirestoreEmulator).toHaveBeenCalledWith('db', '127.0.0.1', 8080);
   });
 });

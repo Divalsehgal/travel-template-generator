@@ -50,6 +50,7 @@ export function useQuoteDraft(project: Project, agency: Agency) {
     advancePct: draft.advancePct,
     exclusions: draft.exclusions,
     terms: draft.terms,
+    template: agency.template,
     agency,
     trip: {
       title: project.title,

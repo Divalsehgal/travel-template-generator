@@ -4,7 +4,6 @@ import { useRef, useState } from 'react';
 import { ImagePlus } from 'lucide-react';
 import { Button, useToast } from '@parao/ui';
 import ImageCropper from '../ImageCropper';
-import styles from './styles.module.scss';
 
 interface Props {
   value?: string;
@@ -72,9 +71,10 @@ export default function ImageUpload({ value, onChange, label = 'Add photo', aspe
       <input ref={input} type="file" accept="image/*" hidden onChange={(e) => pick(e.target.files?.[0])} />
 
       {preview ? (
-        <div className={styles.preview}>
-          <img src={preview} alt="" style={{ aspectRatio: aspect }} />
-          <div className={styles.row}>
+        <div className="flex flex-col items-start gap-2">
+          {/* eslint-disable-next-line no-restricted-syntax -- the crop shape is chosen by the caller at runtime */}
+          <img className="max-h-55 max-w-full rounded-lg border border-line object-cover" src={preview} alt="" style={{ aspectRatio: aspect }} />
+          <div className="flex gap-2">
             <Button onClick={() => input.current?.click()} disabled={busy}>
               {busy ? 'Uploading' : 'Change'}
             </Button>
@@ -92,7 +92,12 @@ export default function ImageUpload({ value, onChange, label = 'Add photo', aspe
           </div>
         </div>
       ) : (
-        <button type="button" className={styles.drop} onClick={() => input.current?.click()} disabled={busy}>
+        <button
+          type="button"
+          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-line-strong bg-canvas p-8 font-text text-sm text-fg-muted transition-colors duration-fast ease-standard enabled:hover:border-fg enabled:hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50"
+          onClick={() => input.current?.click()}
+          disabled={busy}
+        >
           <ImagePlus size={20} /> {label}
         </button>
       )}

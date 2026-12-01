@@ -4,3 +4,10 @@ coverage
 node_modules
 package-lock.json
 graphify-out
+.taste-skill
+test-results
+playwright-report
+e2e/.auth
+
+# Plan workspaces (git-ignored scratch)
+.superpowers

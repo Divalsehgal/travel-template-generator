@@ -1,0 +1,11 @@
+/* Tailwind with Parao's tokens only: the theme is cleared in @parao/tokens, so every class is a token. */
+@layer theme, base, components, utilities;
+
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css' layer(utilities);
+@import '@parao/tokens/tokens.css';
+@import '@parao/tokens/tailwind.css';
+@import '@parao/ui/styles.css' layer(base);
+
+@source '../../../../packages/ui/src';

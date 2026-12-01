@@ -31,7 +31,9 @@ const sections = [
   },
   {
     heading: 'Refunds',
-    body: ['If Parao does not work for you, ask within 7 days of your first payment and we will refund it in full.'],
+    body: [
+      'If Parao does not work for you, ask within 7 days of your first payment and we will refund it in full. The full rules are on the Refunds and cancellation page.',
+    ],
   },
   {
     heading: 'What we do not promise',
@@ -46,5 +48,5 @@ const sections = [
 ];
 
 export default function Terms() {
-  return <Legal meta={meta} title="Terms of use" updated="30 November 2026" sections={sections} />;
+  return <Legal meta={meta} title="Terms of use" updated="1 December 2026" sections={sections} />;
 }

@@ -1,0 +1,2 @@
+/* Base element styles. The tokens come from @parao/tokens; the app's globals.css imports both. */
+@import './base.css';

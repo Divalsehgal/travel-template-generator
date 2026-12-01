@@ -1,11 +1,10 @@
 import { Button, EmptyState } from '@parao/ui';
-import styles from './status.module.scss';
 
 export const metadata = { title: 'Page not found' };
 
 export default function NotFound() {
   return (
-    <main id="main" className={styles.page}>
+    <main id="main" className="grid min-h-screen place-items-center p-6">
       <EmptyState
         title="This page does not exist"
         actions={

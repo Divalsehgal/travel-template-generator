@@ -4,14 +4,13 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./styles.css": "./src/styles.css"
+    "./styles.css": "./src/styles/index.css"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:coverage": "vitest run --coverage",
-    "check:contrast": "node scripts/check-contrast.js"
+    "test:coverage": "vitest run --coverage"
   },
   "peerDependencies": {
     "next": "16",

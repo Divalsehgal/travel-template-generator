@@ -32,3 +32,11 @@ graphify-out
 coverage
 *.tsbuildinfo
 eslint-report.json
+
+# Working files of the design skill
+.taste-skill/
+
+# Playwright
+/e2e/.auth/
+/test-results/
+/playwright-report/

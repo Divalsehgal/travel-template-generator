@@ -1,5 +1,5 @@
 import { Legal } from '@/components/marketing/Legal';
-import { pageMeta, toMetadata } from '@/seo';
+import { BUSINESS as b, pageMeta, toMetadata } from '@/seo';
 
 const meta = pageMeta({
   path: '/privacy/',
@@ -34,9 +34,21 @@ const sections = [
   {
     heading: 'Your choices',
     body: [
-      'You can edit or delete any package or quote at any time. To delete your account and everything in it, email us from the address on your account.',
+      'You can edit or delete any package or quote at any time.',
+      `You can ask to see, correct or delete your data. Email ${b.email} from the address on your account and we act within 30 days. Deleting your account removes your packages, quotes and photos; payment records we must keep by law stay for up to 8 years.`,
       'You can block analytics with any content blocker, and the app works the same.',
     ],
+  },
+  {
+    heading: 'How long we keep it, and where',
+    body: [
+      'We keep your data while your account is open and delete it within 30 days of a deletion request. Backups clear within 90 days.',
+      'Data is stored on Google and Cloudinary servers, which may be outside India. Parao is meant for adults running a business; it is not for children under 18.',
+    ],
+  },
+  {
+    heading: 'Questions and complaints',
+    body: [`Write to ${b.email}. Our grievance officer is ${b.grievanceOfficer}; see the Contact page for how fast we reply.`],
   },
   {
     heading: 'Your customers',
@@ -47,5 +59,5 @@ const sections = [
 ];
 
 export default function Privacy() {
-  return <Legal meta={meta} title="Privacy policy" updated="30 November 2026" sections={sections} />;
+  return <Legal meta={meta} title="Privacy policy" updated="1 December 2026" sections={sections} />;
 }

@@ -2,11 +2,11 @@
 
 import { useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
-import { Select } from '@parao/ui';
 import { DEMO_AGENCY, DEMO_PACKAGES } from '@parao/quote';
 import type { QuoteData } from '@parao/quote';
 import QuoteDocument from '../QuoteDocument';
-import styles from './LiveQuote.module.scss';
+
+const STEP = 'grid size-8 cursor-pointer place-items-center rounded-sm border-0 bg-transparent text-inherit hover:bg-scene-far focus-visible:outline-on-scene';
 
 /** The real quote component with demo data. Change the trip or the group size and the price moves. */
 export function LiveQuote() {
@@ -32,27 +32,39 @@ export function LiveQuote() {
   };
 
   return (
-    <div className={styles.bench}>
-      <div className={styles.controls}>
-        <Select aria-label="Trip" value={pkg} onChange={(e) => setPkg(Number(e.target.value))}>
+    <div className="flex flex-col gap-4 rounded-xl bg-scene-top p-5">
+      <div className="flex flex-wrap items-center gap-3">
+        {/* The slab is always dark, so this select is styled here rather than with the light-surface Select */}
+        <select
+          className="h-10 min-w-55 flex-1 rounded-md border-0 bg-scene-mid px-3 font-text text-sm text-on-scene focus-visible:outline-2 focus-visible:outline-on-scene"
+          aria-label="Trip"
+          value={pkg}
+          onChange={(e) => setPkg(Number(e.target.value))}
+        >
           {DEMO_PACKAGES.map((x, i) => (
             <option key={x.title} value={i}>
               {x.title}
             </option>
           ))}
-        </Select>
-        <div className={styles.stepper} role="group" aria-label="Travellers">
-          <button type="button" aria-label="Fewer travellers" onClick={() => setPax((n) => Math.max(1, n - 1))}>
+        </select>
+        <div className="inline-flex h-10 items-center gap-1 rounded-md bg-scene-mid px-1 text-sm text-on-scene" role="group" aria-label="Travellers">
+          <button type="button" className={STEP} aria-label="Fewer travellers" onClick={() => setPax((n) => Math.max(1, n - 1))}>
             <Minus size={16} />
           </button>
-          <span aria-live="polite">{pax} travellers</span>
-          <button type="button" aria-label="More travellers" onClick={() => setPax((n) => Math.min(20, n + 1))}>
+          <span className="min-w-24 text-center" aria-live="polite">
+            {pax} travellers
+          </span>
+          <button type="button" className={STEP} aria-label="More travellers" onClick={() => setPax((n) => Math.min(20, n + 1))}>
             <Plus size={16} />
           </button>
         </div>
       </div>
-      <div className={styles.paper} role="group" aria-label="Example quote">
-        <div className={styles.scale}>
+      <div
+        className="relative h-140 overflow-hidden rounded-md bg-surface after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-24 after:bg-linear-to-b after:from-transparent after:to-surface"
+        role="group"
+        aria-label="Example quote"
+      >
+        <div className="origin-top-left scale-40 sm:scale-52 xl:scale-62">
           <QuoteDocument data={data} />
         </div>
       </div>

@@ -10,7 +10,6 @@
     "typecheck": {},
     "lint": {},
     "test": {},
-    "test:coverage": { "outputs": ["coverage/**"] },
-    "check:contrast": {}
+    "test:coverage": { "outputs": ["coverage/**"] }
   }
 }

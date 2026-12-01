@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_AGENCY, type QuoteData } from '@parao/quote';
 import QuoteDocument from './index';
+import { getTemplate, TEMPLATES } from './templates';
 
 const quote = (over: Partial<QuoteData> = {}): QuoteData => ({
   number: 'Q-261122-001',
@@ -99,4 +100,70 @@ describe('QuoteDocument', () => {
     const { container } = render(<QuoteDocument data={quote()} />);
     expect((container.firstChild as HTMLElement).style.getPropertyValue('--accent')).toBe('#1f4d3a');
   });
+});
+
+// The contract every template must keep: same data in, every field out. A new template is covered by adding it to TEMPLATES.
+describe.each(Object.entries(TEMPLATES))('template "%s"', (id) => {
+  it('shows every field of the quote', () => {
+    render(
+      <QuoteDocument
+        data={quote({ template: id, agency: { ...quote().agency, logo: 'https://x/logo.png' }, trip: { ...quote().trip, image: 'https://x/cover.jpg' } })}
+      />,
+    );
+    const shown = [
+      'Quotation Q-261122-001',
+      'Himalayan Trails',
+      'Triund Trek',
+      'McLeodganj · 3 Days / 2 Nights',
+      'Aarav Mehta',
+      '2',
+      '12 Dec to 14 Dec 2026',
+      '29 Nov 2026',
+      '₹13,000',
+      '− ₹500',
+      'GST 5%',
+      '₹625',
+      '₹13,125',
+      '₹3,281',
+      'Itinerary · 3 days',
+      'Day 1',
+      'Arrive',
+      'Check in.',
+      'Return',
+      'Guide',
+      'Meals',
+      'Airfare',
+      'Tips',
+      'Rates are per person.',
+      'Advance is non-refundable.',
+      '+91 98765 · hi@x.in · x.in · GSTIN 02ABCDE1234F1Z5',
+    ];
+    for (const text of shown) expect(screen.queryAllByText(text)).not.toHaveLength(0);
+    expect(document.querySelectorAll('img')).toHaveLength(2);
+  });
+});
+
+describe.each(Object.keys(TEMPLATES))('template "%s" with a sparse quote', (id) => {
+  it('leaves out what is missing and singularises one traveller', () => {
+    const sparse = quote({
+      template: id,
+      pax: 1,
+      discount: 0,
+      startDate: undefined,
+      customer: { name: '', phone: '' },
+      agency: { ...DEFAULT_AGENCY, name: 'A' },
+      trip: { title: 'T', itinerary: [{ title: 'Only day' }], inclusions: [] },
+    });
+    render(<QuoteDocument data={sparse} />);
+    expect(screen.queryByText('Discount')).not.toBeInTheDocument();
+    expect(screen.getByText('Your group')).toBeInTheDocument();
+    expect(screen.getByText('To be confirmed')).toBeInTheDocument();
+    expect(screen.getByText('Itinerary · 1 day')).toBeInTheDocument();
+    expect(document.querySelectorAll('img')).toHaveLength(0);
+  });
+});
+
+it('falls back to the default template for an unknown or missing id', () => {
+  expect(getTemplate('removed-later')).toBe(getTemplate());
+  expect(getTemplate('toString')).toBe(getTemplate());
 });

@@ -1,0 +1,48 @@
+/* Element defaults on top of Tailwind's preflight. In the base layer, so any utility class overrides them. */
+
+html {
+  text-size-adjust: 100%;
+}
+
+body {
+  @apply bg-canvas font-text text-md text-fg tabular-nums antialiased;
+}
+
+h1,
+h2,
+h3 {
+  @apply font-display leading-tight font-semibold text-balance;
+}
+
+h1 {
+  @apply text-xl;
+}
+
+h2 {
+  @apply text-lg;
+}
+
+h3 {
+  @apply text-md;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+:focus-visible {
+  @apply outline-2 outline-offset-2 outline-focus;
+}
+
+/* stylelint-disable declaration-no-important -- reduced motion has to beat every component's own transition */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: var(--duration-instant) !important;
+    animation-duration: var(--duration-instant) !important;
+  }
+}
+/* stylelint-enable declaration-no-important */
+
+/* A4 print pages are handled inside the quote component; nothing global here on purpose. */

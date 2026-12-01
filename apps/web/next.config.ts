@@ -30,13 +30,14 @@ const mirrored = Object.fromEntries(
 const config: NextConfig = {
   env: { ...mirrored, NEXT_PUBLIC_SITE_URL: SITE_URL, NEXT_PUBLIC_BASE_PATH: basePath },
   basePath,
+  // The e2e build goes in .next/e2e, so it never replaces the real build or collides with `next dev`
+  distDir: process.env.NEXT_DIST_DIR ?? '.next',
   trailingSlash: true,
   poweredByHeader: false,
   reactStrictMode: true,
   reactCompiler: true,
-  transpilePackages: ['@parao/ui', '@parao/quote'],
+  transpilePackages: ['@parao/ui', '@parao/quote', '@parao/tokens'],
   turbopack: { root: repoRoot },
-  sassOptions: { quietDeps: true },
   headers: () => Promise.resolve([{ source: '/:path*', headers: securityHeaders }]),
 };
 

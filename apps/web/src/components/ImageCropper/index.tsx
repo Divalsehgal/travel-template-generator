@@ -5,7 +5,6 @@ import Cropper, { type Area, type Point } from 'react-easy-crop';
 import { Check, ZoomIn, ZoomOut } from 'lucide-react';
 import { Button, Dialog, useToast } from '@parao/ui';
 import getCroppedImg, { padImage } from '../../utils/cropImage';
-import styles from './styles.module.scss';
 
 interface Props {
   imageSrc: string;
@@ -71,12 +70,21 @@ export default function ImageCropper({ imageSrc, onCropComplete, onCancel, aspec
         </>
       }
     >
-      <div className={styles.stage}>
+      <div className="relative h-80 overflow-hidden rounded-lg bg-scene-top">
         <Cropper image={source} crop={crop} zoom={zoom} aspect={aspect} onCropChange={setCrop} onCropComplete={onArea} onZoomChange={setZoom} />
       </div>
-      <div className={styles.zoom}>
+      <div className="mt-4 flex items-center gap-3 text-fg-subtle">
         <ZoomOut size={16} aria-hidden="true" />
-        <input type="range" min={1} max={3} step={0.1} value={zoom} aria-label="Zoom" onChange={(e) => setZoom(Number(e.target.value))} />
+        <input
+          className="flex-1 accent-primary"
+          type="range"
+          min={1}
+          max={3}
+          step={0.1}
+          value={zoom}
+          aria-label="Zoom"
+          onChange={(e) => setZoom(Number(e.target.value))}
+        />
         <ZoomIn size={16} aria-hidden="true" />
       </div>
     </Dialog>

@@ -16,6 +16,12 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Today's Write with AI count. Read by its owner; only the server writes it, so nobody resets their own limit.
+    match /usage/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
     // Pro waitlist: anyone can add an email, nobody can read the list from the browser.
     match /waitlist/{id} {
       allow create: if request.resource.data.keys().hasOnly(['email', 'plan', 'createdAt'])

@@ -2,7 +2,6 @@
 
 import { useEffect } from 'react';
 import { Button, EmptyState } from '@parao/ui';
-import styles from './status.module.scss';
 
 /** The last safety net: any unexpected failure shows this instead of a blank screen. */
 export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
@@ -11,7 +10,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
   }, [error]);
 
   return (
-    <main id="main" className={styles.page}>
+    <main id="main" className="grid min-h-screen place-items-center p-6">
       <EmptyState
         title="Something went wrong"
         actions={

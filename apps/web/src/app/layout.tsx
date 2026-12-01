@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from 'next';
 import { Bricolage_Grotesque, Instrument_Sans } from 'next/font/google';
-import '@parao/ui/styles.css';
+import './globals.css';
+import { palette } from '@parao/tokens';
 import { Analytics } from '@/components/Analytics';
+import { ThemeScript } from '@/components/ThemeScript';
 import { OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/seo';
 
 // Self-hosted by next/font: no layout shift, no request to Google at runtime.
@@ -23,11 +25,14 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', images: [OG_IMAGE.url] },
 };
 
-export const viewport: Viewport = { themeColor: '#171b1e' };
+export const viewport: Viewport = { themeColor: palette.ink[900] };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${text.variable}`}>
+    <html lang="en" className={`${display.variable} ${text.variable}`} suppressHydrationWarning>
+      <head>
+        <ThemeScript />
+      </head>
       <body>
         {children}
         <Analytics domain={process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN} />

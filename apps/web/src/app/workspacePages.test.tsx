@@ -26,9 +26,9 @@ describe('signed-in pages', () => {
     ['dashboard', dashboard.title, 'Dashboard', () => <DashboardPage />, 'dashboard screen'],
     ['packages', packages.title, 'Packages', () => <PackagesPage />, 'package list screen'],
     ['new package', newPackage.title, 'New package', () => <NewPackagePage />, 'package editor new'],
-    ['quotes', quotes.title, 'Sent quotes', () => <QuotesPage />, 'quotes list screen'],
-    ['billing', billing.title, 'Plan', () => <BillingPage />, 'billing screen'],
-    ['settings', settings.title, 'Agency', () => <SettingsPage />, 'agency settings screen'],
+    ['quotes', quotes.title, 'Quotes', () => <QuotesPage />, 'quotes list screen'],
+    ['billing', billing.title, 'Plan and billing', () => <BillingPage />, 'billing screen'],
+    ['settings', settings.title, 'Agency profile', () => <SettingsPage />, 'agency settings screen'],
   ])('%s has its title and shows its screen', (_name, title, expected, element, text) => {
     expect(title).toBe(expected);
     render(element());

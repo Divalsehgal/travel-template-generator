@@ -1,3 +1,4 @@
+export * from './business';
 export * from './faq';
 export * from './head';
 export * from './jsonld';
