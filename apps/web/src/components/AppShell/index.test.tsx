@@ -47,9 +47,9 @@ describe('AppShell', () => {
   it('names the workspace: the agency, else a placeholder until it is set up', () => {
     const { rerender } = render(<AppShell>x</AppShell>);
     expect(screen.getByRole('link', { name: /Your agency/ })).toHaveAttribute('href', '/dashboard');
-    agency.name = 'Shiv Bhoomi Travels';
+    agency.name = 'Himalayan Trails Co.';
     rerender(<AppShell>y</AppShell>);
-    expect(screen.getByRole('link', { name: /Shiv Bhoomi Travels/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Himalayan Trails Co./ })).toBeInTheDocument();
     agency.logo = 'data:image/png;base64,AA==';
     const { container } = render(<AppShell>z</AppShell>);
     expect(container.querySelector('aside img')).toHaveAttribute('src', agency.logo);
